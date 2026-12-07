@@ -1,0 +1,8 @@
+{
+  "@@locale": "zh",
+  "tabPast": "往日",
+  "tabToday": "今日",
+  "tabTomorrow": "明日",
+  "pastEmpty": "你写下的日记会出现在这里。",
+  "tomorrowEmpty": "有事拿不定主意时，来这里抽一张牌。"
+}

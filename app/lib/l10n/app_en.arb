@@ -1,0 +1,8 @@
+{
+  "@@locale": "en",
+  "tabPast": "Past",
+  "tabToday": "Today",
+  "tabTomorrow": "Tomorrow",
+  "pastEmpty": "Your entries will appear here.",
+  "tomorrowEmpty": "When a decision weighs on you, draw a card here."
+}

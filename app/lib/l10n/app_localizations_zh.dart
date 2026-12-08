@@ -784,4 +784,74 @@ class AppLocalizationsZh extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get followUp => '继续追问';
+
+  @override
+  String get followHeading => '追问';
+
+  @override
+  String get followNotice => '内容由 AI 生成，仅供自我反思。';
+
+  @override
+  String turnsLeft(int count) {
+    return '还可追问 $count 轮';
+  }
+
+  @override
+  String get threadEnded => '本次追问已结束。';
+
+  @override
+  String get followInput => '想继续问什么？';
+
+  @override
+  String get sendQuestion => '发送追问';
+
+  @override
+  String get yourMessage => '我';
+
+  @override
+  String get aiMessage => 'AI';
+
+  @override
+  String get cloudReflection => '请连接云端后继续。';
+
+  @override
+  String get weekOverview => '本周记录与变化';
+
+  @override
+  String weekCounts(int days, int draws) {
+    return '记录 $days 天 · 抽牌 $draws 次';
+  }
+
+  @override
+  String get weeklyTitle => '7 日周报';
+
+  @override
+  String get viewWeekly => '查看 7 日周报';
+
+  @override
+  String get weekEmpty => '写下这周记得的一件小事。';
+
+  @override
+  String get limitedWeek => '本周可用记录有限。';
+
+  @override
+  String get weekAction => '下周可尝试的微行动';
+
+  @override
+  String get updateWeek => '更新周报';
+
+  @override
+  String get previousWeeks => '其他周报';
+
+  @override
+  String get weekRefreshLimit => '这期周报已达更新上限。';
+
+  @override
+  String get reflectionInProgress => '正在处理，请稍后重试。';
+
+  @override
+  String get reflectionLimit => '今日已达上限，请明天再来。';
 }

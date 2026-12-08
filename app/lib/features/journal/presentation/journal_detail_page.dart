@@ -16,7 +16,7 @@ final _cloudOriginal = FutureProvider.autoDispose
       if (cloud == null) return null;
       return cloud
           .from('journal_entries')
-          .select('local_date_key,content')
+          .select('local_date_key,content,crisis_triggered')
           .eq('user_id', cloud.auth.currentUser!.id)
           .eq('id', id)
           .maybeSingle();
@@ -72,6 +72,7 @@ class JournalDetailPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 SelectableText(row['content'], style: text.bodyLarge),
+                if (row['crisis_triggered'] == false) _follow(context, id),
               ] else
                 Text(l.missingEntry),
             ] else ...[
@@ -97,10 +98,20 @@ class JournalDetailPage extends ConsumerWidget {
               const Divider(),
               const SizedBox(height: 16),
               EntryFeedback(entry),
+              if (!entry.crisisTriggered)
+                _follow(
+                  context,
+                  owner == null ? id : remoteJournalId(entry.id, owner),
+                ),
             ],
           ],
         ),
       ),
     );
   }
+
+  Widget _follow(BuildContext context, String target) => OutlinedButton(
+    onPressed: () => context.push('/companion/journal/$target'),
+    child: Text(AppLocalizations.of(context).followUp),
+  );
 }

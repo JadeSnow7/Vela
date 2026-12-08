@@ -111,14 +111,21 @@ class TarotReading {
 }
 
 class TomorrowAction {
-  TomorrowAction(this.id, this.sourceId, this.text, this.done, this.created);
-  final String id, text;
+  TomorrowAction(
+    this.id,
+    this.sourceId,
+    this.text,
+    this.done,
+    this.created, {
+    String? sourceType,
+  }) : sourceType = sourceType ?? (sourceId == null ? 'manual' : 'tarot');
+  final String id, text, sourceType;
   final String? sourceId;
   final bool done;
   final DateTime created;
   Map<String, dynamic> toJson() => {
     'id': id,
-    'source_type': sourceId == null ? 'manual' : 'tarot',
+    'source_type': sourceType,
     'source_id': sourceId,
     'text': text,
     'done': done,
@@ -130,6 +137,7 @@ class TomorrowAction {
     v['text'],
     v['done'],
     DateTime.parse(v['created_at']),
+    sourceType: v['source_type'],
   );
 }
 

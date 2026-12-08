@@ -14,24 +14,7 @@ import 'package:vela/features/tarot/presentation/widgets/tarot_card_widget.dart'
 
 import '../test/features/journal/journal_test.dart' show tap;
 import '../test/onboarding_test_support.dart';
-
-class _LiveHttpOverrides extends HttpOverrides {
-  final _clients = <HttpClient>[];
-
-  @override
-  HttpClient createHttpClient(SecurityContext? context) {
-    final client = super.createHttpClient(context)..idleTimeout = Duration.zero;
-    _clients.add(client);
-    return client;
-  }
-
-  void closeClients() {
-    for (final client in _clients) {
-      client.close(force: true);
-    }
-    _clients.clear();
-  }
-}
+import 'live_http.dart';
 
 Future<void> waitFor(WidgetTester t, bool Function() ready) async {
   final end = DateTime.now().add(const Duration(seconds: 110));
@@ -54,22 +37,13 @@ Future<void> waitFor(WidgetTester t, bool Function() ready) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final previousHttpOverrides = HttpOverrides.current;
-  final liveHttpOverrides = _LiveHttpOverrides();
+  useLiveHttp();
   late Directory dir;
   late SharedPreferences prefs;
   late SupabaseClient client, admin;
   const content =
       'Today I checked how the app stores a drawn card. I want to trace the saved card back to the original journal before finishing the integration test.';
-  tearDown(() {
-    try {
-      liveHttpOverrides.closeClients();
-    } finally {
-      HttpOverrides.global = previousHttpOverrides;
-    }
-  });
   setUp(() async {
-    HttpOverrides.global = liveHttpOverrides;
     final cfg = jsonDecode(
       (await Process.run('supabase', [
         'status',

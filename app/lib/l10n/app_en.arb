@@ -230,5 +230,44 @@
         "type": "String"
       }
     }
+  },
+  "followUp": "Continue reflection",
+  "followHeading": "Follow-up",
+  "followNotice": "AI-generated replies for personal reflection.",
+  "turnsLeft": "{count, plural, one{1 turn left} other{{count} turns left}}",
+  "threadEnded": "This reflection is complete.",
+  "followInput": "Your question",
+  "sendQuestion": "Send question",
+  "yourMessage": "You",
+  "aiMessage": "AI",
+  "cloudReflection": "Connect to the cloud to continue.",
+  "weekOverview": "The past seven days",
+  "weekCounts": "{days, plural, one{1 journal day} other{{days} journal days}} · {draws, plural, one{1 card draw} other{{draws} card draws}}",
+  "weeklyTitle": "7-day report",
+  "viewWeekly": "View weekly report",
+  "weekEmpty": "Write about one moment from this week.",
+  "limitedWeek": "This week has limited journal material.",
+  "weekAction": "An action for next week",
+  "updateWeek": "Update report",
+  "previousWeeks": "Other reports",
+  "weekRefreshLimit": "This report has reached its update limit.",
+  "reflectionInProgress": "Still processing. Try again shortly.",
+  "reflectionLimit": "Daily limit reached. Try again tomorrow.",
+  "@turnsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@weekCounts": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "draws": {
+        "type": "int"
+      }
+    }
   }
 }

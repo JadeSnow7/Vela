@@ -160,19 +160,56 @@ class TarotRepository {
     return crisis;
   }
 
-  Future<void> addAction(String text, {String? readingId}) => _serial(() async {
+  Future<void> addAction(
+    String text, {
+    String? readingId,
+    String? sourceId,
+    String? sourceType,
+  }) => _serial(() async {
     final table = 'tomorrow_actions';
-    if (readingId != null &&
-        _read(table).any((r) => r['source_id'] == readingId)) {
+    final origin = sourceId ?? readingId;
+    final type = sourceType ?? (origin == null ? 'manual' : 'tarot');
+    final existing = origin == null
+        ? null
+        : _read(table)
+              .where(
+                (r) => r['source_id'] == origin && r['source_type'] == type,
+              )
+              .firstOrNull;
+    if (existing != null) {
+      if (type == 'weekly_report' && existing['text'] != text) {
+        // Refreshing a report can change its suggestion. Replace the saved action only on an explicit tap.
+        final updated = {
+          ...existing,
+          'text': text,
+          'done': false,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        };
+        if (client != null) {
+          await client!
+              .from(table)
+              .update({
+                'text': text,
+                'done': false,
+                'updated_at': updated['updated_at'],
+              })
+              .eq('id', existing['id'])
+              .select('id')
+              .single();
+        }
+        _merge(table, updated);
+      }
       return;
     }
-    // A reading has one suggested action; sharing its UUID makes concurrent adds idempotent across devices.
+    // The source determines the ID so simultaneous adds on two devices agree.
     final action = TomorrowAction(
-      readingId ?? const Uuid().v4(),
-      readingId,
+      readingId ??
+          (origin == null ? const Uuid().v4() : const Uuid().v5(origin, type)),
+      origin,
       text,
       false,
       DateTime.now().toUtc(),
+      sourceType: type,
     );
     await client?.from(table).upsert({
       ...action.toJson(),

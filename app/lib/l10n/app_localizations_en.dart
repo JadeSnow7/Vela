@@ -805,4 +805,92 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get followUp => 'Continue reflection';
+
+  @override
+  String get followHeading => 'Follow-up';
+
+  @override
+  String get followNotice => 'AI-generated replies for personal reflection.';
+
+  @override
+  String turnsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count turns left',
+      one: '1 turn left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadEnded => 'This reflection is complete.';
+
+  @override
+  String get followInput => 'Your question';
+
+  @override
+  String get sendQuestion => 'Send question';
+
+  @override
+  String get yourMessage => 'You';
+
+  @override
+  String get aiMessage => 'AI';
+
+  @override
+  String get cloudReflection => 'Connect to the cloud to continue.';
+
+  @override
+  String get weekOverview => 'The past seven days';
+
+  @override
+  String weekCounts(int days, int draws) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days journal days',
+      one: '1 journal day',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      draws,
+      locale: localeName,
+      other: '$draws card draws',
+      one: '1 card draw',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get weeklyTitle => '7-day report';
+
+  @override
+  String get viewWeekly => 'View weekly report';
+
+  @override
+  String get weekEmpty => 'Write about one moment from this week.';
+
+  @override
+  String get limitedWeek => 'This week has limited journal material.';
+
+  @override
+  String get weekAction => 'An action for next week';
+
+  @override
+  String get updateWeek => 'Update report';
+
+  @override
+  String get previousWeeks => 'Other reports';
+
+  @override
+  String get weekRefreshLimit => 'This report has reached its update limit.';
+
+  @override
+  String get reflectionInProgress => 'Still processing. Try again shortly.';
+
+  @override
+  String get reflectionLimit => 'Daily limit reached. Try again tomorrow.';
 }

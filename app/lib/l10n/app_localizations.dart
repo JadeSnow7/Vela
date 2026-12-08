@@ -937,6 +937,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{id, select, fool{Check your footing before setting off.} magician{Choose one practical use for your scattered energy.} high_priestess{Separate your own impressions from outside expectations.} empress{Include yourself in the care you offer others.} emperor{Consider where an old rule could bend.} hierophant{Check whether an inherited custom still fits.} lovers{Make space to discuss needs that differ.} chariot{Slow down enough to check your course.} strength{Try a gentler approach when effort feels heavy.} hermit{Share a recurring thought with someone you trust.} wheel_of_fortune{Focus on one part of the situation you can adjust.} justice{Listen for a perspective you may have missed.} hanged_man{Choose a time to revisit what feels suspended.} death{Loosen one commitment that no longer fits.} temperance{Reduce one demand that has tipped the balance.} devil{Reclaim a small choice within a familiar pattern.} tower{Make room for an adjustment you have postponed.} star{Bring a distant hope closer with one small step.} moon{Separate an assumption from something you know.} sun{A quiet improvement deserves your attention too.} judgement{Revisit an earlier attempt with less self-blame.} world{Choose one loose end to attend to before closing.} wands_1{Let an idea settle before committing.} wands_2{Narrow the plan to make choosing easier.} wands_3{Give a delayed response a little more time.} wands_4{Mark progress in a way that fits your pace.} wands_5{Bring a disagreement back to a shared question.} wands_6{Measure progress by a standard of your own.} wands_7{Decide which argument you can set down.} wands_8{Sort competing messages before responding.} wands_9{Ask someone to share the load when tired.} wands_10{Release a task someone else can take on.} wands_11{Write the idea down before making promises.} wands_12{Check the timing before spending your energy.} wands_13{Keep a little creative space for yourself.} wands_14{Invite feedback about the direction you have set.} cups_1{Notice an emotion you have put aside.} cups_2{Clarify one point you understand differently.} cups_3{Choose a gathering that fits your energy.} cups_4{Reconsider an invitation you overlooked.} cups_5{Ease back into a familiar routine.} cups_6{Consider an old memory in today\'s context.} cups_7{Investigate one option you can verify.} cups_8{Ask what still feels worth staying for.} cups_9{Distinguish fulfillment from public approval.} cups_10{Allow for different pictures of happiness.} cups_11{Put a tender feeling into simple words.} cups_12{Check an expectation against the situation.} cups_13{Keep some of your care for yourself.} cups_14{Find a safe setting for a feeling you held back.} swords_1{Check a fact that remains unclear.} swords_2{Acknowledge hesitation and narrow your options.} swords_3{Allow a difficult connection time to mend.} swords_4{Notice a physical cue that asks for rest.} swords_5{Try reopening a conversation more gently.} swords_6{Notice what makes a transition hard to finish.} swords_7{Replace an unnecessary detour with honesty.} swords_8{Test a boundary that may be more flexible.} swords_9{Share a concern with someone trustworthy.} swords_10{Start with one small act of recovery.} swords_11{Organize a question before speaking.} swords_12{Check that you understood before rushing ahead.} swords_13{Make room for empathy alongside clear judgment.} swords_14{Ask someone to point out a gap in your reasoning.} pentacles_1{Estimate the time an opportunity requires.} pentacles_2{Simplify a task you have been juggling.} pentacles_3{Clarify responsibilities within a collaboration.} pentacles_4{Share something you can comfortably spare.} pentacles_5{Notice a source of support within reach.} pentacles_6{Check whether an exchange feels fair to both people.} pentacles_7{Reassess the cost of waiting.} pentacles_8{Find a small improvement in a routine task.} pentacles_9{Define what enough feels like for you.} pentacles_10{Consider whether an inherited expectation fits.} pentacles_11{Break a learning goal into one exercise.} pentacles_12{Allow a little flexibility in a fixed routine.} pentacles_13{Include your own routines in the care you offer.} pentacles_14{Explore a source of security beyond accumulation.} other{}}'**
   String tarotDown(String id);
+
+  /// No description provided for @followUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reflection'**
+  String get followUp;
+
+  /// No description provided for @followHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get followHeading;
+
+  /// No description provided for @followNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated replies for personal reflection.'**
+  String get followNotice;
+
+  /// No description provided for @turnsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 turn left} other{{count} turns left}}'**
+  String turnsLeft(int count);
+
+  /// No description provided for @threadEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This reflection is complete.'**
+  String get threadEnded;
+
+  /// No description provided for @followInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get followInput;
+
+  /// No description provided for @sendQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Send question'**
+  String get sendQuestion;
+
+  /// No description provided for @yourMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get yourMessage;
+
+  /// No description provided for @aiMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get aiMessage;
+
+  /// No description provided for @cloudReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the cloud to continue.'**
+  String get cloudReflection;
+
+  /// No description provided for @weekOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'The past seven days'**
+  String get weekOverview;
+
+  /// No description provided for @weekCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{1 journal day} other{{days} journal days}} · {draws, plural, one{1 card draw} other{{draws} card draws}}'**
+  String weekCounts(int days, int draws);
+
+  /// No description provided for @weeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day report'**
+  String get weeklyTitle;
+
+  /// No description provided for @viewWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'View weekly report'**
+  String get viewWeekly;
+
+  /// No description provided for @weekEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write about one moment from this week.'**
+  String get weekEmpty;
+
+  /// No description provided for @limitedWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week has limited journal material.'**
+  String get limitedWeek;
+
+  /// No description provided for @weekAction.
+  ///
+  /// In en, this message translates to:
+  /// **'An action for next week'**
+  String get weekAction;
+
+  /// No description provided for @updateWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Update report'**
+  String get updateWeek;
+
+  /// No description provided for @previousWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reports'**
+  String get previousWeeks;
+
+  /// No description provided for @weekRefreshLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This report has reached its update limit.'**
+  String get weekRefreshLimit;
+
+  /// No description provided for @reflectionInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Still processing. Try again shortly.'**
+  String get reflectionInProgress;
+
+  /// No description provided for @reflectionLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit reached. Try again tomorrow.'**
+  String get reflectionLimit;
 }
 
 class _AppLocalizationsDelegate

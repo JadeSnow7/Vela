@@ -1,3 +1,6 @@
+import '../../features/companion/companion_page.dart';
+import '../../features/report/weekly_page.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -64,6 +67,14 @@ final routerProvider = Provider((ref) {
           generate: state.extra == true,
         ),
       ),
+      GoRoute(
+        path: '/companion/:targetType/:targetId',
+        builder: (_, s) => CompanionPage(
+          s.pathParameters['targetType']!,
+          s.pathParameters['targetId']!,
+        ),
+      ),
+      GoRoute(path: '/report/weekly', builder: (_, _) => const WeeklyPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [

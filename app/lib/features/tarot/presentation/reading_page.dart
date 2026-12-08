@@ -237,6 +237,10 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
                   onPressed: added || adding ? null : () => addAction(r),
                   child: Text(added ? l.addedTomorrow : l.addTomorrow),
                 ),
+                FilledButton(
+                  onPressed: () => context.push('/companion/tarot/${r.id}'),
+                  child: Text(l.followUp),
+                ),
               ],
             ],
           ],

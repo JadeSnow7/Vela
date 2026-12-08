@@ -109,10 +109,14 @@ export class JournalBackend {
       (usage) => chat(model, input, this.key, usage),
     );
   }
-  vector(text: string, query = false) {
+  vector(
+    text: string,
+    query = false,
+    feature = query ? "memory_query" : "journal_embedding",
+  ) {
     return this.metered(
       embeddingModel,
-      query ? "memory_query" : "journal_embedding",
+      feature,
       (usage) =>
         embed(
           text,

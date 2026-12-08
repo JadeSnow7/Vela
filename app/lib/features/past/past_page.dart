@@ -8,6 +8,8 @@ import '../../l10n/app_localizations.dart';
 import '../journal/presentation/journal_controller.dart';
 import '../tarot/data/tarot_repository.dart';
 import '../tarot/domain/tarot_reading.dart';
+import '../report/weekly_page.dart';
+import '../journal/domain/journal_entry.dart';
 import '../journal/presentation/widgets/entry_feedback.dart';
 
 class PastPage extends ConsumerWidget {
@@ -45,7 +47,14 @@ class PastPage extends ConsumerWidget {
     if (items.isEmpty && history.isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    if (items.isEmpty) return Scaffold(body: EmptyState(l.pastEmpty));
+    final week = ReportWeek(DateTime.now());
+    final overview = ref.watch(weekOverviewProvider(week.endKey));
+    final draws = (history.value ?? [])
+        .where(
+          (r) =>
+              !r.crisis && week.contains(journalDateKey(r.created.toLocal())),
+        )
+        .length;
     final text = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
@@ -54,10 +63,48 @@ class PastPage extends ConsumerWidget {
             horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 24,
             vertical: 24,
           ),
-          itemCount: items.length,
+          itemCount: items.length + 1,
           separatorBuilder: (_, _) => const Divider(),
           itemBuilder: (context, index) {
-            final item = items[index];
+            if (index == 0) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.weekOverview, style: text.headlineLarge),
+                  const SizedBox(height: 8),
+                  if (overview.hasError)
+                    TextButton(
+                      onPressed: () =>
+                          ref.invalidate(weekOverviewProvider(week.endKey)),
+                      child: Text('${l.syncFailure} ${l.retryJournal}'),
+                    )
+                  else if (history.isLoading || overview.isLoading)
+                    const LinearProgressIndicator()
+                  else ...[
+                    Text(
+                      l.weekCounts(overview.requireValue.days, draws),
+                      style: text.titleLarge,
+                    ),
+                    if (overview.requireValue.summary case final summary?)
+                      Text(
+                        summary,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                  TextButton(
+                    onPressed: () => context.push('/report/weekly'),
+                    child: Text(l.viewWeekly),
+                  ),
+                  if (items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: EmptyState(l.pastEmpty),
+                    ),
+                ],
+              );
+            }
+            final item = items[index - 1];
             if (item.draw case final draw?) {
               return ListTile(
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),

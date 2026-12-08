@@ -1,0 +1,11 @@
+# macOS 系统文件
+.DS_Store
+
+# 密钥和本地环境变量（所有目录生效）
+.env
+.env.*
+!.env.example
+
+# Apple 私钥和证书（Apple 登录、推送、App Store Connect 接口会用到）
+*.p8
+*.p12

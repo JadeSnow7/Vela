@@ -2,7 +2,7 @@
 
 ## 关于用户
 
-用户有 ADHD。交流时要降低阅读负担：先说结论，分点表达，一次只推进一件事。不要假设用户有深厚的技术背景，也不要假设用户清楚每一步的后果。重大决定（技术选型、目录结构、删除文件、引入依赖、改动数据结构）之前先和用户确认。
+用户有 ADHD。交流时要降低阅读负担：先说结论，分点表达，一次只推进一件事。不要假设用户有深厚的技术背景，也不要假设用户清楚每一步的后果。重大决定（技术选型、目录结构、删除文件、引入依赖、改动数据结构）之前先和用户确认。已确认的方案范围内的执行细节不再逐项确认。讲解放在任务完成后的汇报里，执行过程中不为讲解而打断。
 
 用户是一位正在学习技术的 AI 开发者。遇到典型问题和代码时，要像老师一样讲解：这段代码怎么工作、为什么这么写、有没有其他写法。
 
@@ -59,7 +59,7 @@ flowchart LR
 
 ### 明确不做
 
-多套玄学体系、玄学知识库、社区、无边界闲聊、重度任务管理、真人咨询撮合。原因和加回时机见产品文档，开发中遇到相关需求先和用户确认。
+多套玄学体系、玄学知识库、社区、无边界闲聊、重度任务管理、真人咨询撮合。开发中遇到相关需求先和用户确认。
 
 ### 首月验证指标
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ## 界面设计
 
-设计准则见 `DESIGN.md`，视觉稿是 `Vela-Visual-Design.svg`。做任何界面之前先读 `DESIGN.md`，界面上的文字遵守其中第 2 节"界面文字"。
+设计准则见 `DESIGN.md`，视觉稿是 `Vela-Visual-Design.svg`，两者冲突时以 `DESIGN.md` 为准。做任何界面之前先读 `DESIGN.md`，界面上的文字遵守其中第 2 节"界面文字"。
 
 ## 技术架构
 
@@ -104,6 +104,7 @@ flowchart LR
 - 上下文只带精选记忆：向量检索的前几条相关日记 + 最近几期周摘要，不塞日记全文。
 - 追问每次最多 5 轮；每个账号每天有调用上限。
 - 每次模型调用都记录 token 用量和成本，按用户汇总，用于核对 15% 成本红线。
+- 会显示在界面上的模型输出（每日肯定语、微行动等），提示词里写明 `DESIGN.md` 第 2.4 节的长度上限。
 
 ### 数据与隐私
 
@@ -117,12 +118,14 @@ flowchart LR
 
 ## 代码规范
 
-- 同样的功能，优先选择最简洁、最清晰的实现。不要堆防御性代码；异常情况优先通过测试发现并修复根因，而不是在业务代码里层层兜底，否则代码会变得冗长、难以维护。
+- 同样的功能，优先选择最简洁、最清晰的实现。不要堆防御性代码；异常情况优先通过测试发现并修复根因，而不是在业务代码里层层兜底，否则代码会变得冗长、难以维护。系统外部边界除外：用户输入、Webhook（外部服务主动回调的接口，例如 RevenueCat 订阅回调）、大模型输出的解析必须显式校验。
 - 不允许使用 mock、假数据或只为通过测试而写的实现。外部依赖用真实环境测试：
   - 数据库：本地 Supabase（`supabase start` 在 Docker 里运行真实的 Postgres）
   - 付费：RevenueCat 和 App Store 的沙盒环境（官方提供的测试环境）
   - 大模型：集成测试调用真实 API，控制调用次数
   - 八字：用已核对过的真实命盘作为测试用例
+- 真实环境不可用（Docker 没开、`supabase start` 失败、缺少测试用的 API Key），或同一个真实集成测试连续失败 2 次时：停下来，贴出完整报错向用户汇报。不要改用 mock 或假数据，也不要跳过测试。
+- 密钥、`.env` 文件和真实用户数据不提交到仓库（根目录 `.gitignore` 已忽略 `.env*`、`*.p8`、`*.p12`）。已提交的 `supabase/migrations/` 文件不再修改，数据库结构变更一律新增迁移文件。
 - 按功能划分目录（feature-first），每个功能的界面、状态、数据访问放在一起。
 
 ### Flutter 3.50 的注意事项
@@ -141,7 +144,7 @@ app/                       Flutter 客户端
   lib/core/router/         路由和底部标签栏
   lib/core/widgets/        通用组件
   lib/l10n/                界面文字（app_en.arb 为模板，app_zh.arb 为中文）
-  lib/features/            past / today / tomorrow 三个标签页，以及之后的 onboarding / journal / tarot / companion / report / paywall
+  lib/features/            按功能划分：past / today / tomorrow 三个标签页、onboarding（建档）、bazi（八字排盘）；之后的 journal / tarot / companion / report / paywall 也放这里
   test/                    测试
 supabase/
   config.jsonc             本地 Supabase 配置
@@ -158,6 +161,7 @@ supabase/
 dart format lib test
 flutter analyze
 flutter test
+flutter test test/<文件>_test.dart --name "<用例名>"   # 只跑一个文件或一个用例
 flutter gen-l10n            # 改了 .arb 文件后重新生成
 flutter run -d <模拟器 ID>   # xcrun simctl list devices available 查看 ID
 

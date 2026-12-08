@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'bazi_models.dart';

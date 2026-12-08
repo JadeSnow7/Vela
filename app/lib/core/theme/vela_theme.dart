@@ -1,6 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/bazi/bazi_models.dart';
+
 abstract final class VelaTheme {
+  static const elementColors = {
+    WuXing.wood: Color(0xFF6F8776),
+    WuXing.fire: Color(0xFFB86B55),
+    WuXing.earth: Color(0xFFA88E6D),
+    WuXing.metal: Color(0xFFBFC5CC),
+    WuXing.water: Color(0xFF4E677D),
+  };
   static final light = _build(
     const ColorScheme(
       brightness: Brightness.light,
@@ -78,6 +87,7 @@ abstract final class VelaTheme {
     return ThemeData(
       colorScheme: colors,
       scaffoldBackgroundColor: colors.surface,
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: colors.surface),
       textTheme: TextTheme(
         displayMedium: style(56, 60, serif: true),
         headlineLarge: style(30, 40, serif: true),

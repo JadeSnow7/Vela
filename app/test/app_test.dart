@@ -1,18 +1,17 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:vela/app.dart';
+import 'package:vela/features/onboarding/data/profile_repository.dart';
 
-Future<void> pumpApp(WidgetTester tester, Locale locale) async {
-  tester.platformDispatcher.localesTestValue = [locale];
-  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-  await tester.pumpWidget(const ProviderScope(child: VelaApp()));
-  await tester.pumpAndSettle();
+import 'onboarding_test_support.dart';
+
+Future<void> pumpApp(WidgetTester tester, String locale) async {
+  final prefs = await openPreferences(isolatedDirectory());
+  await ProfileRepository(prefs).save(beijingProfile());
+  await pumpVela(tester, prefs, locale: locale);
 }
 
 void main() {
   testWidgets('opens on Today and switches tabs', (tester) async {
-    await pumpApp(tester, const Locale('en'));
+    await pumpApp(tester, 'en');
 
     expect(
       find.text(DateTime.now().day.toString().padLeft(2, '0')),
@@ -32,10 +31,15 @@ void main() {
   });
 
   testWidgets('shows Chinese tab labels for zh locale', (tester) async {
-    await pumpApp(tester, const Locale('zh'));
+    await pumpApp(tester, 'zh');
 
     expect(find.text('往日'), findsOneWidget);
     expect(find.text('今日'), findsOneWidget);
     expect(find.text('明日'), findsOneWidget);
+  });
+  testWidgets('new installation opens onboarding', (tester) async {
+    await pumpVela(tester, await openPreferences(isolatedDirectory()));
+    expect(find.text('Your birth details'), findsOneWidget);
+    expect(find.text('Today'), findsNothing);
   });
 }

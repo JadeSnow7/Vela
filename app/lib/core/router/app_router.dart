@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/onboarding/presentation/onboarding_controller.dart';
+import '../../features/onboarding/presentation/onboarding_page.dart';
+import '../../features/onboarding/presentation/profile_card_page.dart';
 import '../../features/past/past_page.dart';
 import '../../features/today/today_page.dart';
 import '../../features/tomorrow/tomorrow_page.dart';
@@ -9,7 +12,33 @@ import 'home_shell.dart';
 final routerProvider = Provider((ref) {
   final router = GoRouter(
     initialLocation: '/today',
+    redirect: (_, state) {
+      final hasProfile = ref.read(userProfileProvider) != null;
+      final onboarding = state.uri.path == '/onboarding';
+      if (!hasProfile &&
+          (!onboarding || state.uri.queryParameters.containsKey('edit'))) {
+        return '/onboarding';
+      }
+      if (hasProfile &&
+          onboarding &&
+          state.uri.queryParameters['edit'] != '1') {
+        return '/today';
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (_, state) => OnboardingPage(
+          initialProfile: state.uri.queryParameters['edit'] == '1'
+              ? ref.read(userProfileProvider)
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/profile-card',
+        builder: (_, _) => const ProfileCardPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [
@@ -34,6 +63,10 @@ final routerProvider = Provider((ref) {
         ],
       ),
     ],
+  );
+  ref.listen(
+    userProfileProvider.select((profile) => profile != null),
+    (_, _) => router.refresh(),
   );
   ref.onDispose(router.dispose);
   return router;

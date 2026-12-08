@@ -43,8 +43,14 @@ dependencies:
   cupertino_ui: 1.1.7
   lunar: ^1.7.9
   timezone: ^0.11.2
+  shared_preferences: ^2.5.6
+  share_plus: ^13.3.1
 
 dev_dependencies:
+  # Host widget tests use the installed file-backed preferences plugin.
+  path_provider_linux: ^2.2.2
+  shared_preferences_linux: ^2.4.1
+  shared_preferences_platform_interface: ^2.4.2
   flutter_test:
     sdk: flutter
 

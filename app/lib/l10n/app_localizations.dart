@@ -127,6 +127,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When a decision weighs on you, draw a card here.'**
   String get tomorrowEmpty;
+
+  /// No description provided for @birthHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your birth details'**
+  String get birthHeading;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose birth date'**
+  String get chooseDate;
+
+  /// No description provided for @chooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose birth time'**
+  String get chooseTime;
+
+  /// No description provided for @chooseCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose birth city'**
+  String get chooseCity;
+
+  /// No description provided for @searchCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Search cities or regions'**
+  String get searchCity;
+
+  /// No description provided for @noCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another city or region.'**
+  String get noCities;
+
+  /// No description provided for @confirmChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmChoice;
+
+  /// No description provided for @nextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get nextStep;
+
+  /// No description provided for @aiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-assisted content for personal reflection only.'**
+  String get aiNote;
+
+  /// No description provided for @invalidBirthTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This time skips ahead locally. Choose another time.'**
+  String get invalidBirthTime;
+
+  /// No description provided for @realityHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Life right now'**
+  String get realityHeading;
+
+  /// No description provided for @optionalAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer any that feel relevant.'**
+  String get optionalAnswers;
+
+  /// No description provided for @focusQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to move forward?'**
+  String get focusQuestion;
+
+  /// No description provided for @drainQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What keeps taking your energy?'**
+  String get drainQuestion;
+
+  /// No description provided for @changeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to change?'**
+  String get changeQuestion;
+
+  /// No description provided for @visionHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your 90-day vision'**
+  String get visionHeading;
+
+  /// No description provided for @visionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to finish my first sketchbook.'**
+  String get visionHint;
+
+  /// No description provided for @generateCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my card'**
+  String get generateCard;
+
+  /// No description provided for @chartHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chart card'**
+  String get chartHeading;
+
+  /// No description provided for @chartDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get chartDetails;
+
+  /// No description provided for @shareCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Share card'**
+  String get shareCard;
+
+  /// No description provided for @startJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Start journaling'**
+  String get startJournal;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @saveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveProfile;
+
+  /// No description provided for @openProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View my card'**
+  String get openProfile;
+
+  /// No description provided for @chartMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get chartMonth;
+
+  /// No description provided for @sharePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Share preview'**
+  String get sharePreview;
+
+  /// No description provided for @birthHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact birth details are hidden.'**
+  String get birthHidden;
+
+  /// No description provided for @shareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share image'**
+  String get shareImage;
+
+  /// No description provided for @detailsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart details'**
+  String get detailsHeading;
+
+  /// No description provided for @pillars.
+  ///
+  /// In en, this message translates to:
+  /// **'Four pillars'**
+  String get pillars;
+
+  /// No description provided for @yearPillar.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get yearPillar;
+
+  /// No description provided for @monthPillar.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get monthPillar;
+
+  /// No description provided for @dayPillar.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get dayPillar;
+
+  /// No description provided for @hourPillar.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get hourPillar;
+
+  /// No description provided for @distribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Element counts'**
+  String get distribution;
+
+  /// No description provided for @birthLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthplace clock time'**
+  String get birthLocal;
+
+  /// No description provided for @solarTime.
+  ///
+  /// In en, this message translates to:
+  /// **'True solar time'**
+  String get solarTime;
+
+  /// No description provided for @solarShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Date correction'**
+  String get solarShift;
+
+  /// No description provided for @sameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Same date'**
+  String get sameDay;
+
+  /// No description provided for @previousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Following day'**
+  String get nextDay;
+
+  /// No description provided for @longitudeOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude offset from UTC'**
+  String get longitudeOffset;
+
+  /// No description provided for @equationOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Equation of time'**
+  String get equationOffset;
+
+  /// No description provided for @saveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save. Try saving again.'**
+  String get saveError;
+
+  /// No description provided for @shareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t share. Try again.'**
+  String get shareError;
+
+  /// No description provided for @chartKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, direct{Direct} persistent{Persistent} gentle{Gentle} adaptable{Adaptable} warm{Warm} expressive{Expressive} attentive{Attentive} thoughtful{Thoughtful} steady{Steady} patient{Patient} caring{Caring} practical{Practical} decisive{Decisive} frank{Frank} precise{Precise} discerning{Discerning} curious{Curious} open{Open-minded} observant{Observant} reflective{Reflective} inventive{Inventive} enthusiastic{Enthusiastic} dependable{Dependable} organized{Organized} receptive{Receptive} other{—}}'**
+  String chartKeyword(String id);
+
+  /// No description provided for @monthTone.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, same{You might revisit a rhythm that feels like your own.} express{Try giving one idea a small, visible form.} shape{Choose one thing you can shape at your own pace.} pressure{Leave some space between a request and your answer.} support{Notice who or what helps you feel replenished.} other{—}}'**
+  String monthTone(String id);
+
+  /// No description provided for @elementName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, wood{Wood} fire{Fire} earth{Earth} metal{Metal} water{Water} other{—}}'**
+  String elementName(String id);
+
+  /// No description provided for @minutesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String minutesValue(String minutes);
 }
 
 class _AppLocalizationsDelegate

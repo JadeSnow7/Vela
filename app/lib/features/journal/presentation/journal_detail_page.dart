@@ -3,9 +3,24 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/supabase/vela_supabase.dart';
+import '../domain/journal_entry.dart';
 import '../../../l10n/app_localizations.dart';
 import 'journal_controller.dart';
 import 'widgets/entry_feedback.dart';
+
+// A citation can outlive the local cache or refer to an entry written on another device.
+final _cloudOriginal = FutureProvider.autoDispose
+    .family<Map<String, dynamic>?, String>((ref, id) async {
+      final cloud = ref.watch(velaSupabaseProvider);
+      if (cloud == null) return null;
+      return cloud
+          .from('journal_entries')
+          .select('local_date_key,content')
+          .eq('user_id', cloud.auth.currentUser!.id)
+          .eq('id', id)
+          .maybeSingle();
+    });
 
 class JournalDetailPage extends ConsumerWidget {
   const JournalDetailPage(this.id, {super.key});
@@ -13,7 +28,15 @@ class JournalDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entries = ref.watch(journalProvider);
-    final entry = entries.asData?.value.where((e) => e.id == id).firstOrNull;
+    final owner = ref.watch(velaSupabaseProvider)?.auth.currentUser?.id;
+    final entry = entries.asData?.value
+        .where(
+          (e) =>
+              e.id == id ||
+              (owner != null && remoteJournalId(e.id, owner) == id),
+        )
+        .firstOrNull;
+    final original = entry == null ? ref.watch(_cloudOriginal(id)) : null;
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Scaffold(
@@ -33,9 +56,25 @@ class JournalDetailPage extends ConsumerWidget {
             ),
             if (entries.hasError)
               const JournalReadError()
-            else if (entry == null)
-              Text(l.missingEntry)
-            else ...[
+            else if (entry == null && original!.isLoading)
+              const LinearProgressIndicator()
+            else if (entry == null && original!.hasError)
+              TextButton(
+                onPressed: () => ref.invalidate(_cloudOriginal(id)),
+                child: Text('${l.syncFailure} ${l.retryJournal}'),
+              )
+            else if (entry == null) ...[
+              if (original!.asData?.value case final row?) ...[
+                Text(
+                  DateFormat.yMMMd(l.localeName)
+                      .format(DateTime.parse(row['local_date_key'])),
+                  style: text.headlineLarge,
+                ),
+                const SizedBox(height: 24),
+                SelectableText(row['content'], style: text.bodyLarge),
+              ] else
+                Text(l.missingEntry),
+            ] else ...[
               Text(
                 DateFormat.yMMMd(l.localeName)
                     .format(DateTime.parse(entry.localDateKey)),

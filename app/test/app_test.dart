@@ -25,10 +25,7 @@ void main() {
 
     await tester.tap(find.text('Tomorrow'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('When a decision weighs on you, draw a card here.'),
-      findsOneWidget,
-    );
+    expect(find.text('Shuffle again'), findsOneWidget);
   });
 
   testWidgets('shows Chinese tab labels for zh locale', (tester) async {

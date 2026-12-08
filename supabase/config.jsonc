@@ -450,7 +450,7 @@
   },
 
   // The function validates the session with Auth, including asymmetric local JWTs.
-  "functions": { "journal-feedback": { "verify_jwt": false } },
+  "functions": { "journal-feedback": { "verify_jwt": false }, "tarot-deep-reading": { "verify_jwt": false } },
 
   "edge_runtime": {
     "enabled": true,

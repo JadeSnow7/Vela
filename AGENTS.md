@@ -49,9 +49,9 @@ flowchart LR
 | --- | --- |
 | 1. 能量底盘建档 | 出生时间和出生地输入、真太阳时校正、八字排盘、3 个性格关键词和当前流月基调、90 天愿景、可保存分享的底盘卡、2–3 个现实处境问题（作为初始记忆） |
 | 2. 每日显化日记 | 文字输入 + 系统语音识别、情绪标签、AI 回馈 1 句肯定语 + 1 条微行动、晨间推送 |
-| 3. 塔罗抽牌台 | 单张和三张牌阵、洗牌 / 选牌 / 3D 翻牌动效与震动反馈、免费的静态牌意、付费的"结合记忆与流月"深度推演（新用户免费体验 1 次） |
+| 3. 塔罗抽牌台 | 单张和三张牌阵、洗牌 / 选牌 / 3D 翻牌动效与震动反馈、免费的静态牌意、付费的"结合记忆与流月"深度推演（新用户免费体验 3 次） |
 | 4. 复盘与追问 | 针对单篇日记或单次抽牌的 3–5 轮追问、可一键加入明日的行动卡、7 日周报（App 内查看） |
-| 商业与基础设施 | Apple / Google 登录、云端同步、RevenueCat 订阅（周卡、年卡）和次数包、数据埋点、心理危机兜底、免责声明和隐私政策、App 内删除账号 |
+| 商业与基础设施 | Apple / Google 登录、云端同步、RevenueCat 订阅（月卡为主，后续可扩展年卡）与阶梯次数包、解锁页可选激励视频兑换（订阅无广告，危机页永无广告）、数据埋点、心理危机兜底、免责声明和隐私政策、App 内删除账号 |
 
 ### 延后到 V1.1 及以后
 
@@ -80,7 +80,7 @@ flowchart LR
 | 客户端 | Flutter 3.50 + Material 组件 + Riverpod（状态管理）+ go_router（路由） | 底部标签栏用 iOS 样式的 CupertinoTabBar；动效用 CustomPainter（自定义绘制）和 Flutter 动画 API 实现 |
 | 八字 | Dart 版 `lunar` + `timezone` 库，在客户端本地计算 | 出生地当地时间先按 IANA 时区转 UTC：北京时间（UTC+8）查节气得年/月柱，当地真太阳时（UTC + 经度×4分 + 均时差）得日/时柱；晚子时默认流派 2（日柱算当天，时干按次日五鼠遁） |
 | 后端 | Supabase：Auth（登录）、Postgres、pgvector（向量检索扩展）、Edge Functions（服务器端函数） | 一个人可维护的全托管后端 |
-| AI | OpenAI 为主，Google Gemini 为备选 | 日记小模型主用 OpenAI `gpt-6-luna`、备选 Google `gemini-3.5-flash-lite`；向量嵌入用 Google `gemini-embedding-001`（1536 维）；付费深度推演预留 `gpt-5.4-mini` / `gemini-3.8-flash` |
+| AI | OpenAI 为主，Google Gemini 为备选 | 日记小模型主用 OpenAI `gpt-6-luna`、备选 Google `gemini-3.5-flash-lite`；向量嵌入用 Google `gemini-embedding-001`（1536 维）；深度推演当前优先使用 Google 免费层 `gemini-3.6-flash`、备选 OpenAI `gpt-6-luna` |
 | 付费 | RevenueCat | 统一管理订阅和消耗型商品 |
 | 埋点 | PostHog | 用漏斗验证 3 个首月指标 |
 

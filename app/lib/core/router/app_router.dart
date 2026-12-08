@@ -8,6 +8,8 @@ import '../../features/onboarding/presentation/onboarding_controller.dart';
 import '../../features/onboarding/presentation/onboarding_page.dart';
 import '../../features/onboarding/presentation/profile_card_page.dart';
 import '../../features/past/past_page.dart';
+import '../../features/tarot/presentation/reading_page.dart';
+import '../../features/tarot/presentation/unlock_page.dart';
 import '../../features/today/today_page.dart';
 import '../../features/tomorrow/tomorrow_page.dart';
 import 'home_shell.dart';
@@ -53,6 +55,14 @@ final routerProvider = Provider((ref) {
       GoRoute(
         path: '/crisis-support',
         builder: (_, _) => const CrisisSupportPage(),
+      ),
+      GoRoute(path: '/tarot/unlock', builder: (_, _) => const UnlockPage()),
+      GoRoute(
+        path: '/tarot/reading/:id',
+        builder: (_, state) => ReadingPage(
+          state.pathParameters['id']!,
+          generate: state.extra == true,
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),

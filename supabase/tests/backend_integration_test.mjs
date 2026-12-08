@@ -1,7 +1,5 @@
 // Run against the running local stack with Node 24+ from the repository root.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { loadEnvFile } from "node:process";
 import { JournalBackend } from "../functions/journal-feedback/backend.ts";
 import {
   cost,
@@ -11,67 +9,7 @@ import {
 } from "../functions/journal-feedback/providers.ts";
 import { detectsCrisis } from "../functions/journal-feedback/crisis.ts";
 
-loadEnvFile("supabase/functions/.env");
-const status = JSON.parse(
-  execFileSync("supabase", ["status", "-o", "json"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  }),
-);
-const url = status.API_URL;
-assert.ok(
-  ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname),
-  "Expected local Supabase",
-);
-const credentials = {
-  SUPABASE_URL: url,
-  SUPABASE_SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY,
-};
-const key = (name) => {
-  const value = credentials[name] ?? process.env[name];
-  if (!value) throw Error("Missing configuration: " + name);
-  return value;
-};
-const users = [];
-async function api(
-  path,
-  { session, method = "GET", body, expected = 200, headers = {} } = {},
-) {
-  const response = await fetch(url + path, {
-    method,
-    headers: {
-      apikey: status.ANON_KEY,
-      ...(session ? { Authorization: "Bearer " + session } : {}),
-      "content-type": "application/json",
-      ...headers,
-    },
-    body: JSON.stringify(body),
-  });
-  const raw = await response.text();
-  // Never print Auth success responses, request headers or provider credentials.
-  if (response.status !== expected) {
-    const detail = raw ? JSON.parse(raw) : {};
-    throw Error(
-      method + " " + path.split("?")[0] + " expected " + expected +
-        ", received " + response.status +
-        " (" +
-        (detail.error ?? detail.message ?? detail.code ??
-          "unexpected response") +
-        ")",
-    );
-  }
-  return raw ? JSON.parse(raw) : null;
-}
-async function signup() {
-  const auth = await api("/auth/v1/signup", {
-    method: "POST",
-    body: {},
-    expected: 200,
-  });
-  users.push(auth.user.id);
-  return { session: auth.access_token, id: auth.user.id };
-}
-const table = (name) => "/rest/v1/" + name;
+import { api, cleanup, key, signup, status, table } from "./local_stack.mjs";
 const invoke = (session, body, expected = 200) =>
   api("/functions/v1/journal-feedback", {
     method: "POST",
@@ -259,11 +197,5 @@ try {
   console.log("PASS Gemini fallback parser, quota and service-only metering");
   console.table(usage);
 } finally {
-  for (const id of users) {
-    await api("/auth/v1/admin/users/" + id, {
-      method: "DELETE",
-      session: status.SERVICE_ROLE_KEY,
-      headers: { apikey: status.SERVICE_ROLE_KEY },
-    });
-  }
+  await cleanup();
 }

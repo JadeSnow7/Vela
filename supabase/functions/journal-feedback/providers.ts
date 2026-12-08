@@ -3,12 +3,19 @@ import { type Input, parseFeedback } from "./contract.ts";
 export const primary = "gpt-6-luna";
 export const secondary = "gemini-3.5-flash-lite";
 export const embeddingModel = "gemini-embedding-001";
-export type Model = typeof primary | typeof secondary | typeof embeddingModel;
+export const deepModel = "gemini-3.6-flash";
+export type Model =
+  | typeof deepModel
+  | typeof primary
+  | typeof secondary
+  | typeof embeddingModel;
 export type Usage = { input: number; output: number };
 export type Key = (name: string) => string;
 export function cost(model: Model, usage: Usage) {
   const [i, o] = model === primary
     ? [0.10, 0.50]
+    : model === deepModel
+    ? (Date.now() < Date.UTC(2027, 0, 1) ? [0.75, 3.75] : [1.50, 7.50])
     : model === secondary
     ? [0.25, 1.50]
     : [0.15, 0];
@@ -66,6 +73,19 @@ export async function chat(
     dayElement,
     vision90Days,
   });
+  return parseFeedback(
+    await chatJson(model, instructions, data, key, usage),
+    locale,
+  );
+}
+
+export async function chatJson(
+  model: Exclude<Model, typeof embeddingModel>,
+  instructions: string,
+  data: string,
+  key: Key,
+  usage: Usage,
+) {
   let raw: unknown;
   if (model === primary) {
     const response = await post("https://api.openai.com/v1/chat/completions", {
@@ -97,7 +117,7 @@ export async function chat(
       .map((p: { text?: string }) => p.text).join("");
   }
   if (typeof raw !== "string") throw new Error("Missing feedback text");
-  return parseFeedback(raw, locale);
+  return raw;
 }
 function google(model: Model, method: string, key: Key, body: unknown) {
   return post(

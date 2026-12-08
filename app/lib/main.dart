@@ -7,6 +7,7 @@ import 'app.dart';
 import 'core/supabase/vela_supabase.dart';
 import 'features/journal/data/journal_repository.dart';
 import 'features/onboarding/data/profile_repository.dart';
+import 'features/tarot/data/tarot_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,14 @@ Future<void> main() async {
     await JournalRepository(directory, client).importLocalCache(directory);
     if (!await prefs.setBool('legacyCacheImported', true)) {
       throw StateError('Could not record local cache migration');
+    }
+  }
+  if (client != null &&
+      prefs.getString('legacyCacheOwner') == client.auth.currentUser!.id &&
+      prefs.getBool('localTarotImported') != true) {
+    await TarotRepository(directory, client).importLocalCache();
+    if (!await prefs.setBool('localTarotImported', true)) {
+      throw StateError('Could not record local tarot migration');
     }
   }
   runApp(

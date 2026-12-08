@@ -80,7 +80,7 @@ flowchart LR
 | 客户端 | Flutter 3.50 + Material 组件 + Riverpod（状态管理）+ go_router（路由） | 底部标签栏用 iOS 样式的 CupertinoTabBar；动效用 CustomPainter（自定义绘制）和 Flutter 动画 API 实现 |
 | 八字 | Dart 版 `lunar` + `timezone` 库，在客户端本地计算 | 出生地当地时间先按 IANA 时区转 UTC：北京时间（UTC+8）查节气得年/月柱，当地真太阳时（UTC + 经度×4分 + 均时差）得日/时柱；晚子时默认流派 2（日柱算当天，时干按次日五鼠遁） |
 | 后端 | Supabase：Auth（登录）、Postgres、pgvector（向量检索扩展）、Edge Functions（服务器端函数） | 一个人可维护的全托管后端 |
-| AI | OpenAI 为主，Google Gemini 为备选 | 具体模型型号在接入时确认 |
+| AI | OpenAI 为主，Google Gemini 为备选 | 日记小模型主用 OpenAI `gpt-6-luna`、备选 Google `gemini-3.5-flash-lite`；向量嵌入用 Google `gemini-embedding-001`（1536 维）；付费深度推演预留 `gpt-5.4-mini` / `gemini-3.8-flash` |
 | 付费 | RevenueCat | 统一管理订阅和消耗型商品 |
 | 埋点 | PostHog | 用漏斗验证 3 个首月指标 |
 
@@ -195,4 +195,3 @@ supabase functions serve
 
 - App 界面语言：首发支持哪些语言
 - 订阅定价：周卡、年卡、次数包的价格
-- 具体使用的 OpenAI / Gemini 模型型号

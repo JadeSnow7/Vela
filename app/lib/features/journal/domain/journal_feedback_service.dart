@@ -6,12 +6,24 @@ import '../../onboarding/domain/user_profile.dart';
 import 'journal_mood.dart';
 
 class JournalFeedback {
-  const JournalFeedback(this.affirmation, this.microAction);
-  final String affirmation, microAction;
+  const JournalFeedback(
+    String this.affirmation,
+    String this.microAction, [
+    this.extractedMemory,
+  ]) : crisisTriggered = false;
+  const JournalFeedback.crisis()
+    : affirmation = null,
+      microAction = null,
+      extractedMemory = null,
+      crisisTriggered = true;
+  final String? affirmation, microAction;
+  final Map<String, Object>? extractedMemory;
+  final bool crisisTriggered;
 }
 
 abstract interface class JournalFeedbackService {
   Future<JournalFeedback> generate({
+    required String entryId,
     required String content,
     required List<JournalMood> moods,
     required UserProfile? profile,
@@ -23,6 +35,7 @@ abstract interface class JournalFeedbackService {
 class LocalJournalFeedbackService implements JournalFeedbackService {
   @override
   Future<JournalFeedback> generate({
+    required String entryId,
     required String content,
     required List<JournalMood> moods,
     required UserProfile? profile,

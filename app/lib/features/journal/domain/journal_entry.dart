@@ -1,4 +1,12 @@
+import 'package:uuid/uuid.dart';
+
 import 'journal_mood.dart';
+
+String newJournalId() => const Uuid().v4();
+
+// Old timestamp IDs remain valid local routes. Map them consistently when syncing.
+String remoteJournalId(String id, String userId) =>
+    Uuid.isValidUUID(fromString: id) ? id : const Uuid().v5(userId, id);
 
 String journalDateKey(DateTime date) => date.toIso8601String().substring(0, 10);
 

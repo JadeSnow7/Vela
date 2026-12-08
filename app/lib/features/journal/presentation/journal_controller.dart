@@ -3,20 +3,25 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/supabase/vela_supabase.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../onboarding/data/profile_repository.dart';
 import '../../onboarding/presentation/onboarding_controller.dart';
 import '../data/journal_repository.dart';
 import '../data/morning_reminder_service.dart';
 import '../data/speech_dictation_service.dart';
+import '../data/supabase_journal_feedback.dart';
 import '../domain/crisis_detector.dart';
 import '../domain/journal_entry.dart';
 import '../domain/journal_feedback_service.dart';
 import '../domain/journal_mood.dart';
 
-final journalFeedbackProvider = Provider<JournalFeedbackService>(
-  (ref) => LocalJournalFeedbackService(),
-);
+final journalFeedbackProvider = Provider<JournalFeedbackService>((ref) {
+  final client = ref.watch(velaSupabaseProvider);
+  return client == null
+      ? LocalJournalFeedbackService()
+      : SupabaseJournalFeedbackService(client);
+});
 final dictationProvider = Provider((ref) => SpeechDictationService());
 final journalProvider =
     NotifierProvider<JournalController, AsyncValue<List<JournalEntry>>>(
@@ -35,6 +40,7 @@ class JournalController extends Notifier<AsyncValue<List<JournalEntry>>> {
   }
 
   Future<JournalEntry> saveEntry({
+    required String entryId,
     required String content,
     required List<JournalMood> moods,
     required Locale locale,
@@ -45,10 +51,11 @@ class JournalController extends Notifier<AsyncValue<List<JournalEntry>>> {
     final now = DateTime.now().toUtc();
     final crisis = CrisisDetector.detect(content);
     final feedback = crisis
-        ? null
+        ? const JournalFeedback.crisis()
         : await ref
               .read(journalFeedbackProvider)
               .generate(
+                entryId: entryId,
                 content: content,
                 moods: moods,
                 profile: ref.read(userProfileProvider),
@@ -56,17 +63,21 @@ class JournalController extends Notifier<AsyncValue<List<JournalEntry>>> {
                 nowUtc: now,
               );
     final entry = JournalEntry(
-      id: now.microsecondsSinceEpoch.toString(),
+      id: entryId,
       localDateKey: journalDateKey(now.toLocal()),
       createdAtUtc: now,
       updatedAtUtc: now,
       content: content,
       moods: moods,
-      crisisTriggered: crisis,
-      affirmation: feedback?.affirmation,
-      microAction: feedback?.microAction,
+      crisisTriggered: feedback.crisisTriggered,
+      affirmation: feedback.affirmation,
+      microAction: feedback.microAction,
     );
-    state = AsyncData(await ref.read(journalRepositoryProvider).save(entry));
+    state = AsyncData(
+      await ref
+          .read(journalRepositoryProvider)
+          .save(entry, memory: feedback.extractedMemory),
+    );
     developer.Timeline.instantSync(
       'journal_saved',
       arguments: {'local_date': entry.localDateKey},

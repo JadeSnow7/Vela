@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vela/features/bazi/bazi.dart';
 import 'package:vela/features/journal/data/journal_repository.dart';
 import 'package:vela/features/journal/data/morning_reminder_service.dart';
+import 'package:vela/features/journal/data/supabase_journal_feedback.dart';
 import 'package:vela/features/journal/domain/crisis_detector.dart';
 import 'package:vela/features/journal/domain/journal_entry.dart';
 import 'package:vela/features/journal/domain/journal_feedback_service.dart';
@@ -66,6 +67,87 @@ Future<void> openJournal(
 }
 
 void main() {
+  test(
+    'new journal IDs are v4; historic IDs have stable per-user cloud IDs',
+    () {
+      final owner = newJournalId();
+      final ids = List.generate(100, (_) => newJournalId());
+      expect(ids.toSet(), hasLength(100));
+      for (final id in ids) {
+        expect(
+          id,
+          matches(
+            r'^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$',
+          ),
+        );
+        expect(remoteJournalId(id, owner), id);
+      }
+      const old = '1778777712345678';
+      expect(remoteJournalId(old, owner), remoteJournalId(old, owner));
+      expect(
+        remoteJournalId(old, owner),
+        isNot(remoteJournalId(old, ids.first)),
+      );
+    },
+  );
+  test('validates both response shapes and display limits', () {
+    const normal = {
+      'crisisTriggered': false,
+      'affirmation': '我可以慢慢来。',
+      'microAction': '写下一件小事',
+      'extractedMemory': {
+        'events': <String>[],
+        'people': <String>[],
+        'emotions': <String>[],
+        'summary': '记录感受',
+      },
+    };
+    const crisis = {
+      'crisisTriggered': true,
+      'affirmation': null,
+      'microAction': null,
+      'extractedMemory': null,
+    };
+    expect(
+      SupabaseJournalFeedbackService.parseResponse(
+        normal,
+        'zh',
+      ).crisisTriggered,
+      isFalse,
+    );
+    expect(
+      SupabaseJournalFeedbackService.parseResponse(
+        crisis,
+        'en',
+      ).crisisTriggered,
+      isTrue,
+    );
+    for (final invalid in [
+      null,
+      {},
+      {...crisis, 'microAction': 'test'},
+      {...normal, 'crisisTriggered': 1},
+      {...normal, 'affirmation': '字' * 31},
+      {...normal, 'microAction': '字' * 21},
+      {...normal, 'affirmation': '甲。乙。'},
+      {
+        ...normal,
+        'extractedMemory': {'summary': 'x'},
+      },
+    ]) {
+      expect(
+        () => SupabaseJournalFeedbackService.parseResponse(invalid, 'zh'),
+        throwsFormatException,
+      );
+    }
+    expect(
+      () => SupabaseJournalFeedbackService.parseResponse({
+        ...normal,
+        'microAction': 'word ' * 15,
+      }, 'en'),
+      throwsFormatException,
+    );
+  });
   test(
     'detects explicit crisis language without matching everyday exaggerations',
     () {
@@ -131,6 +213,7 @@ void main() {
             final element = BaziCalculator.flowDayOn(now).ganElement;
             elements.add(element);
             final result = await service.generate(
+              entryId: newJournalId(),
               content: '记录',
               moods: [?mood],
               profile: null,
@@ -146,11 +229,11 @@ void main() {
                 ? value.characters.length
                 : value.split(RegExp(r'\s+')).length;
             expect(
-              length(result.affirmation),
+              length(result.affirmation!),
               inInclusiveRange(1, lang == 'zh' ? 30 : 20),
             );
             expect(
-              length(result.microAction),
+              length(result.microAction!),
               inInclusiveRange(1, lang == 'zh' ? 20 : 14),
             );
             expect(

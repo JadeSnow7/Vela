@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/speech_dictation_service.dart';
 import '../domain/crisis_detector.dart';
 import '../domain/journal_mood.dart';
+import '../domain/journal_entry.dart';
 import 'journal_controller.dart';
 import 'widgets/listening_orb.dart';
 
@@ -20,6 +21,7 @@ class JournalComposerPage extends ConsumerStatefulWidget {
 }
 
 class _ComposerState extends ConsumerState<JournalComposerPage> {
+  final entryId = newJournalId();
   final body = TextEditingController();
   final moods = <JournalMood>{};
   late final speech = ref.read(dictationProvider);
@@ -95,6 +97,7 @@ class _ComposerState extends ConsumerState<JournalComposerPage> {
       final entry = await ref
           .read(journalProvider.notifier)
           .saveEntry(
+            entryId: entryId,
             content: body.text,
             moods: moods.toList(),
             locale: Localizations.localeOf(context),

@@ -7,6 +7,8 @@ import 'package:path_provider_linux/path_provider_linux.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_linux/shared_preferences_linux.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:vela/core/supabase/vela_supabase.dart';
 import 'package:vela/app.dart';
 import 'package:vela/features/journal/data/journal_repository.dart';
 import 'package:vela/features/onboarding/data/profile_repository.dart';
@@ -56,6 +58,7 @@ Future<void> pumpVela(
   String locale = 'en',
   String? region,
   Directory? journalDirectory,
+  SupabaseClient? client,
 }) async {
   tester.platformDispatcher.localeTestValue = Locale(locale, region);
   addTearDown(tester.platformDispatcher.clearLocaleTestValue);
@@ -64,6 +67,7 @@ Future<void> pumpVela(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        velaSupabaseProvider.overrideWithValue(client),
         sharedPreferencesProvider.overrideWithValue(prefs),
         journalDirectoryProvider.overrideWithValue(
           journalDirectory ?? isolatedDirectory(),

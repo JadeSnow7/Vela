@@ -1,8 +1,9 @@
-import 'dart:developer' as developer;
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/analytics/vela_analytics.dart';
 import '../../../core/supabase/vela_supabase.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../onboarding/data/profile_repository.dart';
@@ -44,6 +45,7 @@ class JournalController extends Notifier<AsyncValue<List<JournalEntry>>> {
     required String content,
     required List<JournalMood> moods,
     required Locale locale,
+    bool usedVoice = false,
   }) async {
     if (content.trim().isEmpty) {
       throw const FormatException('Empty journal content');
@@ -78,9 +80,10 @@ class JournalController extends Notifier<AsyncValue<List<JournalEntry>>> {
           .read(journalRepositoryProvider)
           .save(entry, memory: feedback.extractedMemory),
     );
-    developer.Timeline.instantSync(
-      'journal_saved',
-      arguments: {'local_date': entry.localDateKey},
+    unawaited(
+      ref
+          .read(velaAnalyticsProvider)
+          .journalSaved(moods.length, usedVoice, entry.crisisTriggered),
     );
     return entry;
   }

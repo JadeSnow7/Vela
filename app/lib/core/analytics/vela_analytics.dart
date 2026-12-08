@@ -1,0 +1,105 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../features/onboarding/data/profile_repository.dart';
+import '../supabase/vela_supabase.dart';
+
+final velaAnalyticsProvider = Provider((ref) {
+  const key = String.fromEnvironment('POSTHOG_API_KEY');
+  const host = String.fromEnvironment(
+    'POSTHOG_HOST',
+    defaultValue: 'https://us.i.posthog.com',
+  );
+  final prefs = ref.watch(sharedPreferencesProvider);
+  final client = ref.watch(velaSupabaseProvider);
+  return VelaAnalytics(
+    apiKey: key,
+    host: host,
+    distinctId: () async {
+      final existing =
+          client?.auth.currentUser?.id ??
+          prefs.getString('analytics.installation');
+      if (existing != null) return existing;
+      final id = const Uuid().v4();
+      if (!await prefs.setString('analytics.installation', id)) {
+        throw StateError('Installation ID unavailable');
+      }
+      return id;
+    },
+  );
+});
+
+class VelaAnalytics {
+  VelaAnalytics({
+    required this.apiKey,
+    required this.host,
+    required this.distinctId,
+  });
+  final String apiKey, host;
+  final Future<String> Function() distinctId;
+
+  Future<void> onboardingCompleted() => _send('onboarding_completed', {});
+  Future<void> journalSaved(int moods, bool voice, bool crisis) => _send(
+    'journal_saved',
+    {'mood_count': moods, 'used_voice': voice, 'crisis_triggered': crisis},
+  );
+  Future<void> tarotDrawn(bool three) =>
+      _send('tarot_drawn', {'spread_type': three ? 'three' : 'single'});
+  Future<void> paywallViewed(bool followup) =>
+      _send('paywall_viewed', {'source': followup ? 'followup' : 'tarot'});
+  Future<void> deepReadingCompleted(bool three, bool citations) => _send(
+    'deep_reading_completed',
+    {'spread_type': three ? 'three' : 'single', 'has_citations': citations},
+  );
+  Future<void> followupSent(bool journal, int turn) => _send('followup_sent', {
+    'target_type': journal ? 'journal' : 'tarot',
+    'turn_number': turn,
+  });
+  Future<void> weeklyReportViewed(int days, bool limited) => _send(
+    'weekly_report_viewed',
+    {'journal_days': days, 'limited_material': limited},
+  );
+  Future<void> tomorrowActionAdded(String type) {
+    if (!const {
+      'manual',
+      'tarot',
+      'followup',
+      'weekly_report',
+    }.contains(type)) {
+      throw ArgumentError('Unknown action source');
+    }
+    return _send('tomorrow_action_added', {'source_type': type});
+  }
+
+  Future<void> _send(String event, Map<String, Object> properties) async {
+    if (apiKey.isEmpty) return;
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+    try {
+      final id = await distinctId();
+      final request = await client.postUrl(
+        Uri.parse(host).resolve('/capture/'),
+      );
+      request.headers.contentType = ContentType.json;
+      request.write(
+        jsonEncode({
+          'api_key': apiKey,
+          'event': event,
+          'distinct_id': id,
+          'properties': properties,
+        }),
+      );
+      final response = await request.close().timeout(
+        const Duration(seconds: 5),
+      );
+      await response.drain<void>().timeout(const Duration(seconds: 5));
+    } on Exception {
+      // Telemetry is best effort. Never log a request or interrupt a user action.
+      return;
+    } finally {
+      client.close(force: true);
+    }
+  }
+}

@@ -1,13 +1,15 @@
-import 'dart:developer' as developer;
+import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/analytics/vela_analytics.dart';
 import '../../core/supabase/vela_supabase.dart';
 import '../../l10n/app_localizations.dart';
 import '../journal/domain/crisis_detector.dart';
+
 import 'suggested_action.dart';
 
 typedef Target = ({String type, String id});
@@ -94,9 +96,13 @@ class _CompanionPageState extends ConsumerState<CompanionPage> {
       }
       input.clear();
       ref.invalidate(_conversationProvider(target));
-      developer.Timeline.instantSync(
-        'followup_completed',
-        arguments: {'target': widget.type},
+      unawaited(
+        ref
+            .read(velaAnalyticsProvider)
+            .followupSent(
+              widget.type == 'journal',
+              response.data['thread']['turns_used'] as int,
+            ),
       );
     } on FunctionException catch (e) {
       if (!mounted) return;
@@ -106,7 +112,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage> {
         return;
       }
       if (e.status == 402) {
-        context.push('/tarot/unlock');
+        context.push('/tarot/unlock', extra: 'followup');
         return;
       }
       if (code == 'turn_limit_reached') {

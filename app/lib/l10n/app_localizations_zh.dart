@@ -854,4 +854,76 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reflectionLimit => '今日已达上限，请明天再来。';
+
+  @override
+  String get accountSection => '账号与关于';
+
+  @override
+  String get aboutTitle => '隐私政策与关于';
+
+  @override
+  String get exportAccount => '导出我的数据';
+
+  @override
+  String get deleteAccount => '删除账号';
+
+  @override
+  String get deleteConfirmTitle => '永久删除账号？';
+
+  @override
+  String get deleteConfirmBody =>
+      '本机和 Vela 云端账号中的档案、日记、抽牌、追问、周报和行动都将删除，无法恢复。想保留记录，可以先导出。如有订阅，请在商店设置里单独管理。';
+
+  @override
+  String get keepAccount => '保留账号';
+
+  @override
+  String get deletePermanently => '永久删除';
+
+  @override
+  String get accountDeleteFailed => '删除失败，本机记录已保留。请检查网络后重试。';
+
+  @override
+  String get cleanupFailed => '云端账号已删除。请重试以清空本机记录。';
+
+  @override
+  String get exportFailed => '导出失败，请重新导出。';
+
+  @override
+  String get localExportNotice => '云端暂不可用，本次导出包含本机可用记录。';
+
+  @override
+  String get privacyDataHeading => '保存哪些数据';
+
+  @override
+  String get privacyDataBody =>
+      'Vela 保存出生资料、现实处境回答和 90 天愿景，用来建立个人档案。你选择保存的日记、情绪标签、抽牌、问题、追问和行动构成个人记录。语音输入使用系统听写，提醒时间保存在本机。';
+
+  @override
+  String get privacyServiceHeading => '服务如何使用数据';
+
+  @override
+  String get privacyServiceBody =>
+      '启用云端功能后，Supabase 保存账号和同步记录。Vela 将相关文字和选取的记忆发送给 OpenAI 或 Google，用于生成反馈、推演和周报，并按账号记录模型用量和估算费用。RevenueCat 的购买通知用于更新次数和订阅。启用使用统计时，PostHog 会收到标识符及功能使用、次数、是否触发危机关怀等信息。统计不含日记正文、出生资料、处境回答和私人问题。';
+
+  @override
+  String get privacyProtectionHeading => '记录如何受到保护';
+
+  @override
+  String get privacyProtectionBody =>
+      '正式云服务使用 TLS（传输加密），云端记录采用存储加密。数据库通过 RLS（行级安全）限制每个账号可读取的记录。获得授权的服务器功能会读取生成 AI 反馈所需的数据。';
+
+  @override
+  String get privacyControlHeading => '管理个人记录';
+
+  @override
+  String get privacyControlBody =>
+      '你可以在“账号与关于”中导出 JSON 格式的副本，也可以永久删除 Vela 账号及其记录。删除云端账号需要联网。离线导出包含本机可用的记录。已另存或分享的副本由接收方保管。订阅请在对应商店管理。';
+
+  @override
+  String get disclaimerHeading => 'AI 反馈与紧急求助';
+
+  @override
+  String get disclaimerBody =>
+      'Vela 用于记录与自我回顾。AI 建议和牌面解读可能出错，无法预测结果或提供专业的医疗、财务及法律意见。是否采取行动由你决定。Vela 无法监护人身安全或代为呼救。如有迫切危险，请联系当地紧急服务，或请身边可信的人陪伴你。';
 }

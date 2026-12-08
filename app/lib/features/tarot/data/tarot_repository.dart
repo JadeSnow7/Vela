@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/analytics/vela_analytics.dart';
 import '../../../core/supabase/vela_supabase.dart';
 import '../../journal/data/journal_repository.dart';
 import '../../onboarding/domain/user_profile.dart';
@@ -16,6 +17,7 @@ final tarotRepositoryProvider = Provider(
   (ref) => TarotRepository(
     ref.watch(journalDirectoryProvider),
     ref.watch(velaSupabaseProvider),
+    ref.watch(velaAnalyticsProvider),
   ),
 );
 final tarotHistoryProvider = FutureProvider(
@@ -29,8 +31,9 @@ final entitlementsProvider = FutureProvider(
 );
 
 class TarotRepository {
-  TarotRepository(this.directory, [this.client]);
+  TarotRepository(this.directory, [this.client, this.analytics]);
   final Directory directory;
+  final VelaAnalytics? analytics;
   final SupabaseClient? client;
   String? get owner => client?.auth.currentUser!.id;
   File _file(String table) => File.fromUri(
@@ -57,6 +60,9 @@ class TarotRepository {
       return [];
     }
   }
+
+  List<Map<String, dynamic>> cachedReadings() => _read('tarot_readings');
+  List<Map<String, dynamic>> cachedActions() => _read('tomorrow_actions');
 
   void _write(String table, List<Map<String, dynamic>> rows) {
     final dest = _file(table);
@@ -104,6 +110,7 @@ class TarotRepository {
       }, ignoreDuplicates: true);
     }
     _merge('tarot_readings', draw.toJson());
+    unawaited(analytics?.tarotDrawn(draw.cards.length == 3));
   });
   Future<void> importLocalCache() async {
     final local = TarotRepository(directory);
@@ -156,7 +163,15 @@ class TarotRepository {
     );
     final data = response.data as Map<String, dynamic>;
     final crisis = data['crisisTriggered'] as bool;
-    if (!crisis) DeepReading.fromJson(data['reading']);
+    if (!crisis) {
+      final reading = DeepReading.fromJson(data['reading']);
+      unawaited(
+        analytics?.deepReadingCompleted(
+          draw.cards.length == 3,
+          reading.citations.isNotEmpty,
+        ),
+      );
+    }
     return crisis;
   }
 
@@ -216,6 +231,7 @@ class TarotRepository {
       'user_id': owner,
     }, ignoreDuplicates: true);
     _merge(table, action.toJson());
+    unawaited(analytics?.tomorrowActionAdded(type));
   });
   Future<void> setDone(TomorrowAction action, bool done) => _serial(() async {
     const table = 'tomorrow_actions';

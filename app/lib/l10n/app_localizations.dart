@@ -1069,6 +1069,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily limit reached. Try again tomorrow.'**
   String get reflectionLimit;
+
+  /// No description provided for @accountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & about'**
+  String get accountSection;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & about'**
+  String get aboutTitle;
+
+  /// No description provided for @exportAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get exportAccount;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your account?'**
+  String get deleteConfirmTitle;
+
+  /// No description provided for @deleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, journals, readings, conversations, reports and actions will be erased from this device and your Vela cloud account. You cannot recover them. Export a copy first if you want to keep them. Manage any active subscription separately in your store settings.'**
+  String get deleteConfirmBody;
+
+  /// No description provided for @keepAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep account'**
+  String get keepAccount;
+
+  /// No description provided for @deletePermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deletePermanently;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion failed. Your local records are still here. Check your connection and try again.'**
+  String get accountDeleteFailed;
+
+  /// No description provided for @cleanupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud account was deleted. Retry to finish clearing this device.'**
+  String get cleanupFailed;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed. Try exporting again.'**
+  String get exportFailed;
+
+  /// No description provided for @localExportNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud unavailable. This export contains the records available on this device.'**
+  String get localExportNotice;
+
+  /// No description provided for @privacyDataHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'What Vela stores'**
+  String get privacyDataHeading;
+
+  /// No description provided for @privacyDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Vela stores your birth details, answers about your situation and 90-day vision to build your profile. It keeps the journals, mood tags, cards, questions, conversations and actions you choose to save. Dictation uses system speech recognition. Your reminder time is stored on this device.'**
+  String get privacyDataBody;
+
+  /// No description provided for @privacyServiceHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'How services use data'**
+  String get privacyServiceHeading;
+
+  /// No description provided for @privacyServiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When cloud features are connected, Supabase hosts your account and synced records. Vela sends relevant text and selected memories to OpenAI or Google to generate feedback, readings and reports. Model usage and estimated cost are recorded by account. RevenueCat purchase events update credits and subscriptions. When analytics is enabled, PostHog receives an identifier and activity such as feature use, counts, and whether a safety screen was triggered. Analytics excludes journal text, birth details, personal answers and questions.'**
+  String get privacyServiceBody;
+
+  /// No description provided for @privacyProtectionHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'How records are protected'**
+  String get privacyProtectionHeading;
+
+  /// No description provided for @privacyProtectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted cloud connections use transport encryption (TLS). Cloud records are encrypted at rest. Database rules called row-level security (RLS) restrict which records each signed-in user can read. Authorized server functions can read the records needed for AI features.'**
+  String get privacyProtectionBody;
+
+  /// No description provided for @privacyControlHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records and choices'**
+  String get privacyControlHeading;
+
+  /// No description provided for @privacyControlBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In Account & about, export a JSON copy or permanently delete your Vela account and its records. Cloud deletion requires a connection. An offline export includes locally available records. Copies you have shared or saved elsewhere stay with their recipients. Store subscriptions are managed in the store.'**
+  String get privacyControlBody;
+
+  /// No description provided for @disclaimerHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'AI guidance and urgent help'**
+  String get disclaimerHeading;
+
+  /// No description provided for @disclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Vela is a reflection journal. AI suggestions and card interpretations can be inaccurate. They cannot predict outcomes or provide professional medical, financial or legal advice. You decide whether to act on a suggestion. Vela cannot monitor your safety or dispatch help. If you may be in immediate danger, contact local emergency services or someone nearby who can stay with you.'**
+  String get disclaimerBody;
 }
 
 class _AppLocalizationsDelegate

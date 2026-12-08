@@ -1,21 +1,26 @@
-import 'dart:developer' as developer;
+import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/analytics/vela_analytics.dart';
 import '../../../l10n/app_localizations.dart';
 
-class UnlockPage extends StatefulWidget {
-  const UnlockPage({super.key});
+class UnlockPage extends ConsumerStatefulWidget {
+  const UnlockPage({super.key, this.fromFollowup = false});
+  final bool fromFollowup;
   @override
-  State<UnlockPage> createState() => _UnlockPageState();
+  ConsumerState<UnlockPage> createState() => _UnlockPageState();
 }
 
-class _UnlockPageState extends State<UnlockPage> {
+class _UnlockPageState extends ConsumerState<UnlockPage> {
   @override
   void initState() {
     super.initState();
-    developer.Timeline.instantSync('tarot_unlock_viewed');
+    unawaited(
+      ref.read(velaAnalyticsProvider).paywallViewed(widget.fromFollowup),
+    );
   }
 
   @override

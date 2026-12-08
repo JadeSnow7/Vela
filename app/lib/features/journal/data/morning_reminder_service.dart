@@ -56,19 +56,29 @@ class MorningReminderService {
     return MorningReminderSettings.fromJson(jsonDecode(raw));
   }
 
+  Future<void> cancelForDeletion() async {
+    if (!load().enabled) return;
+    await _initialize();
+    await _notifications.cancel(id: _id);
+  }
+
+  Future<void> _initialize() async {
+    final ready = await _notifications.initialize(
+      settings: const InitializationSettings(
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestSoundPermission: false,
+          requestBadgePermission: false,
+        ),
+      ),
+    );
+    if (ready != true) throw StateError('Notification initialization failed');
+  }
+
   Future<void> update(MorningReminderSettings next, AppLocalizations l) async {
     final previous = load();
     if (next.enabled || previous.enabled) {
-      final ready = await _notifications.initialize(
-        settings: const InitializationSettings(
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestSoundPermission: false,
-            requestBadgePermission: false,
-          ),
-        ),
-      );
-      if (ready != true) throw StateError('Notification initialization failed');
+      await _initialize();
       if (next.enabled) {
         final granted = await _notifications
             .resolvePlatformSpecificImplementation<

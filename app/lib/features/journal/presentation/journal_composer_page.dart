@@ -26,6 +26,7 @@ class _ComposerState extends ConsumerState<JournalComposerPage> {
   final moods = <JournalMood>{};
   late final speech = ref.read(dictationProvider);
   var voice = DictationState.idle;
+  bool usedVoice = false;
   bool saving = false;
   String? saveIssue;
 
@@ -55,6 +56,7 @@ class _ComposerState extends ConsumerState<JournalComposerPage> {
         device.languageCode == locale.languageCode ? device : locale,
         (words) {
           if (!mounted) return;
+          if (words.trim().isNotEmpty) usedVoice = true;
           final space =
               locale.languageCode == 'en' &&
                   RegExp(r'[A-Za-z0-9]$').hasMatch(prefix)
@@ -100,6 +102,7 @@ class _ComposerState extends ConsumerState<JournalComposerPage> {
             entryId: entryId,
             content: body.text,
             moods: moods.toList(),
+            usedVoice: usedVoice,
             locale: Localizations.localeOf(context),
           );
       if (mounted) {

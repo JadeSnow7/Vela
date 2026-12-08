@@ -187,8 +187,14 @@ void main() {
             .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
             .any((c) => c.value == true),
       );
-      await tap(t, find.text('Past'));
-      await waitFor(t, () => find.text(content).evaluate().isNotEmpty);
+      // Opening Past starts a live weekly overview request. Wait using real IO time.
+      await tap(t, find.text('Past'), settle: false);
+      await waitFor(
+        t,
+        () =>
+            find.text(content).evaluate().isNotEmpty &&
+            find.byType(LinearProgressIndicator).evaluate().isEmpty,
+      );
       final tiles = t.widgetList<ListTile>(find.byType(ListTile)).toList();
       expect(tiles.length, 2);
       await tap(t, find.byType(ListTile).first);

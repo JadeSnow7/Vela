@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/supabase/vela_supabase.dart';
+import 'features/account/account_service.dart';
 import 'features/journal/data/journal_repository.dart';
 import 'features/onboarding/data/profile_repository.dart';
 import 'features/tarot/data/tarot_repository.dart';
@@ -13,13 +14,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final directory = await getApplicationDocumentsDirectory();
-  final client = await initializeVelaSupabase();
-  if (client != null &&
+  final pending = prefs.getBool(AccountService.pendingCleanup) == true;
+  final client = await initializeVelaSupabase(resumeDeletion: pending);
+  if (pending) await AccountService(prefs, directory, client).deleteAccount();
+  if (!pending &&
+      client != null &&
       prefs.getString('legacyCacheOwner') == null &&
       !await prefs.setString('legacyCacheOwner', client.auth.currentUser!.id)) {
     throw StateError('Could not record the local cache owner');
   }
-  if (client != null &&
+  if (!pending &&
+      client != null &&
       prefs.getString('legacyCacheOwner') == client.auth.currentUser!.id &&
       prefs.getBool('legacyCacheImported') != true) {
     // Only the first signed-in account inherits the previous local-only cache.
@@ -29,7 +34,8 @@ Future<void> main() async {
       throw StateError('Could not record local cache migration');
     }
   }
-  if (client != null &&
+  if (!pending &&
+      client != null &&
       prefs.getString('legacyCacheOwner') == client.auth.currentUser!.id &&
       prefs.getBool('localTarotImported') != true) {
     await TarotRepository(directory, client).importLocalCache();

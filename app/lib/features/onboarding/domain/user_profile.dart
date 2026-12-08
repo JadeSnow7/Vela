@@ -37,6 +37,22 @@ class UserProfile {
 
   BaziChart calculateChart() => BaziCalculator.calculate(toBirthInput());
 
+  Map<String, Object> toDatabaseRow() => {
+    'birth_year': birthYear,
+    'birth_month': birthMonth,
+    'birth_day': birthDay,
+    'birth_hour': birthHour,
+    'birth_minute': birthMinute,
+    'birth_city_id': birthCityId,
+    'birth_city_zh_name': birthCityZhName,
+    'birth_city_en_name': birthCityEnName,
+    'birth_time_zone_id': birthTimeZoneId,
+    'birth_longitude': birthLongitude,
+    'reality_answers': realityAnswers,
+    'vision_90_days': vision90Days,
+    'created_at': createdAtUtc.toIso8601String(),
+  };
+
   Map<String, Object> toJson() => {
     'birthYear': birthYear,
     'birthMonth': birthMonth,

@@ -43,6 +43,19 @@ class JournalEntry {
     microActionDone: done,
   );
 
+  Map<String, Object?> toDatabaseRow(String? owner) => {
+    'id': owner == null ? id : remoteJournalId(id, owner),
+    'local_date_key': localDateKey,
+    'content': content,
+    'moods': moods.map((m) => m.name).toList(),
+    'crisis_triggered': crisisTriggered,
+    'affirmation': affirmation,
+    'micro_action': microAction,
+    'micro_action_done': microActionDone,
+    'created_at': createdAtUtc.toIso8601String(),
+    'updated_at': updatedAtUtc.toIso8601String(),
+  };
+
   Map<String, Object?> toJson() => {
     'id': id,
     'localDateKey': localDateKey,

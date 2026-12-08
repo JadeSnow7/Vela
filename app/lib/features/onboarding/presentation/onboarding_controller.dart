@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/analytics/vela_analytics.dart';
 import '../data/profile_repository.dart';
 import '../domain/user_profile.dart';
 
@@ -13,7 +16,9 @@ class OnboardingController extends Notifier<UserProfile?> {
   UserProfile? build() => ref.watch(profileRepositoryProvider).load();
 
   Future<void> saveProfile(UserProfile profile) async {
+    final first = state == null;
     await ref.read(profileRepositoryProvider).save(profile);
+    if (first) unawaited(ref.read(velaAnalyticsProvider).onboardingCompleted());
     state = profile;
   }
 

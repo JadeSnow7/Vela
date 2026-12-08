@@ -893,4 +893,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reflectionLimit => 'Daily limit reached. Try again tomorrow.';
+
+  @override
+  String get accountSection => 'Account & about';
+
+  @override
+  String get aboutTitle => 'Privacy & about';
+
+  @override
+  String get exportAccount => 'Export my data';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteConfirmTitle => 'Permanently delete your account?';
+
+  @override
+  String get deleteConfirmBody =>
+      'Your profile, journals, readings, conversations, reports and actions will be erased from this device and your Vela cloud account. You cannot recover them. Export a copy first if you want to keep them. Manage any active subscription separately in your store settings.';
+
+  @override
+  String get keepAccount => 'Keep account';
+
+  @override
+  String get deletePermanently => 'Delete permanently';
+
+  @override
+  String get accountDeleteFailed =>
+      'Deletion failed. Your local records are still here. Check your connection and try again.';
+
+  @override
+  String get cleanupFailed =>
+      'Your cloud account was deleted. Retry to finish clearing this device.';
+
+  @override
+  String get exportFailed => 'Export failed. Try exporting again.';
+
+  @override
+  String get localExportNotice =>
+      'Cloud unavailable. This export contains the records available on this device.';
+
+  @override
+  String get privacyDataHeading => 'What Vela stores';
+
+  @override
+  String get privacyDataBody =>
+      'Vela stores your birth details, answers about your situation and 90-day vision to build your profile. It keeps the journals, mood tags, cards, questions, conversations and actions you choose to save. Dictation uses system speech recognition. Your reminder time is stored on this device.';
+
+  @override
+  String get privacyServiceHeading => 'How services use data';
+
+  @override
+  String get privacyServiceBody =>
+      'When cloud features are connected, Supabase hosts your account and synced records. Vela sends relevant text and selected memories to OpenAI or Google to generate feedback, readings and reports. Model usage and estimated cost are recorded by account. RevenueCat purchase events update credits and subscriptions. When analytics is enabled, PostHog receives an identifier and activity such as feature use, counts, and whether a safety screen was triggered. Analytics excludes journal text, birth details, personal answers and questions.';
+
+  @override
+  String get privacyProtectionHeading => 'How records are protected';
+
+  @override
+  String get privacyProtectionBody =>
+      'Hosted cloud connections use transport encryption (TLS). Cloud records are encrypted at rest. Database rules called row-level security (RLS) restrict which records each signed-in user can read. Authorized server functions can read the records needed for AI features.';
+
+  @override
+  String get privacyControlHeading => 'Your records and choices';
+
+  @override
+  String get privacyControlBody =>
+      'In Account & about, export a JSON copy or permanently delete your Vela account and its records. Cloud deletion requires a connection. An offline export includes locally available records. Copies you have shared or saved elsewhere stay with their recipients. Store subscriptions are managed in the store.';
+
+  @override
+  String get disclaimerHeading => 'AI guidance and urgent help';
+
+  @override
+  String get disclaimerBody =>
+      'Vela is a reflection journal. AI suggestions and card interpretations can be inaccurate. They cannot predict outcomes or provide professional medical, financial or legal advice. You decide whether to act on a suggestion. Vela cannot monitor your safety or dispatch help. If you may be in immediate danger, contact local emergency services or someone nearby who can stay with you.';
 }

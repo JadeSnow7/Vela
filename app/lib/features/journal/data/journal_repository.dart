@@ -102,18 +102,9 @@ class JournalRepository {
     if (cloud == null) return;
     final userId = cloud.auth.currentUser!.id;
     await cloud.from('journal_entries').upsert({
-      'id': remoteJournalId(entry.id, userId),
+      ...entry.toDatabaseRow(userId),
       'user_id': userId,
-      'local_date_key': entry.localDateKey,
-      'content': entry.content,
-      'moods': entry.moods.map((m) => m.name).toList(),
-      'crisis_triggered': entry.crisisTriggered,
-      'affirmation': entry.affirmation,
-      'micro_action': entry.microAction,
-      'micro_action_done': entry.microActionDone,
       if (memory != null || entry.crisisTriggered) 'extracted_memory': memory,
-      'created_at': entry.createdAtUtc.toIso8601String(),
-      'updated_at': entry.updatedAtUtc.toIso8601String(),
     });
   }
 

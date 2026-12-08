@@ -34,6 +34,7 @@ class ProfileRepository {
   }
 
   UserProfile? load() {
+    if (client != null && client!.auth.currentUser == null) return null;
     final data = preferences.getString(_key);
     return data == null
         ? null
@@ -43,21 +44,10 @@ class ProfileRepository {
   Future<void> save(UserProfile profile) async {
     final cloud = client;
     if (cloud != null) {
+      if (cloud.auth.currentUser == null) await cloud.auth.signInAnonymously();
       await cloud.from('user_profiles').upsert({
         'user_id': cloud.auth.currentUser!.id,
-        'birth_year': profile.birthYear,
-        'birth_month': profile.birthMonth,
-        'birth_day': profile.birthDay,
-        'birth_hour': profile.birthHour,
-        'birth_minute': profile.birthMinute,
-        'birth_city_id': profile.birthCityId,
-        'birth_city_zh_name': profile.birthCityZhName,
-        'birth_city_en_name': profile.birthCityEnName,
-        'birth_time_zone_id': profile.birthTimeZoneId,
-        'birth_longitude': profile.birthLongitude,
-        'reality_answers': profile.realityAnswers,
-        'vision_90_days': profile.vision90Days,
-        'created_at': profile.createdAtUtc.toIso8601String(),
+        ...profile.toDatabaseRow(),
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       });
     }

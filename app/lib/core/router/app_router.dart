@@ -1,3 +1,4 @@
+import '../../features/account/about_page.dart';
 import '../../features/companion/companion_page.dart';
 import '../../features/report/weekly_page.dart';
 
@@ -35,6 +36,7 @@ final routerProvider = Provider((ref) {
       return null;
     },
     routes: [
+      GoRoute(path: '/about', builder: (_, _) => const AboutPage()),
       GoRoute(
         path: '/onboarding',
         builder: (_, state) => OnboardingPage(
@@ -59,7 +61,11 @@ final routerProvider = Provider((ref) {
         path: '/crisis-support',
         builder: (_, _) => const CrisisSupportPage(),
       ),
-      GoRoute(path: '/tarot/unlock', builder: (_, _) => const UnlockPage()),
+      GoRoute(
+        path: '/tarot/unlock',
+        builder: (_, state) =>
+            UnlockPage(fromFollowup: state.extra == 'followup'),
+      ),
       GoRoute(
         path: '/tarot/reading/:id',
         builder: (_, state) => ReadingPage(

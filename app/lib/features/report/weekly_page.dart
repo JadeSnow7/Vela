@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,11 +7,12 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/analytics/vela_analytics.dart';
 import '../../core/supabase/vela_supabase.dart';
 import '../../l10n/app_localizations.dart';
+import '../companion/suggested_action.dart';
 import '../journal/domain/journal_entry.dart';
 import '../journal/presentation/journal_controller.dart';
-import '../companion/suggested_action.dart';
 
 class ReportWeek {
   ReportWeek(DateTime end)
@@ -161,7 +163,17 @@ class _WeeklyPageState extends ConsumerState<WeeklyPage> {
         if (next.hasValue && previous?.hasValue != true) {
           ref.invalidate(_history);
           ref.invalidate(weekOverviewProvider(week.endKey));
-          developer.Timeline.instantSync('weekly_report_viewed');
+          final report = next.value;
+          if (report != null) {
+            unawaited(
+              ref
+                  .read(velaAnalyticsProvider)
+                  .weeklyReportViewed(
+                    report['journal_days'] as int,
+                    report['limited_material'] as bool,
+                  ),
+            );
+          }
         }
       });
     }

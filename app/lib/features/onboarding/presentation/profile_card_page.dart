@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../journal/presentation/widgets/morning_reminder_section.dart';
 import 'onboarding_controller.dart';
 import 'widgets/chart_sheets.dart';
 
@@ -32,6 +33,8 @@ class ProfileCardPage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             if (profile != null) ProfileChartSection(profile: profile),
+            const SizedBox(height: 16),
+            const MorningReminderSection(),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => context.push('/onboarding?edit=1'),

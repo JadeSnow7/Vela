@@ -30,6 +30,15 @@ abstract final class BaziCalculator {
     );
   }
 
+  // Journal days follow the device calendar used to file each entry.
+  static GanZhiPillar flowDayOn(DateTime localDate) {
+    final day = _eightChar(
+      DateTime.utc(localDate.year, localDate.month, localDate.day, 12),
+      2,
+    );
+    return _pillar(day.getDayGan(), day.getDayZhi());
+  }
+
   static GanZhiPillar flowMonthAt(DateTime utc) {
     final seasonal = _eightChar(_beijingTime(utc), 2);
     return _pillar(seasonal.getMonthGan(), seasonal.getMonthZhi());

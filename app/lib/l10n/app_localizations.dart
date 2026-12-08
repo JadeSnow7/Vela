@@ -427,6 +427,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{minutes} min'**
   String minutesValue(String minutes);
+
+  /// No description provided for @writeEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an entry'**
+  String get writeEntry;
+
+  /// No description provided for @writeAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Write another entry'**
+  String get writeAnother;
+
+  /// No description provided for @viewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Read entry'**
+  String get viewEntry;
+
+  /// No description provided for @journalPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What stayed with you today?'**
+  String get journalPrompt;
+
+  /// No description provided for @journalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what happened today…'**
+  String get journalHint;
+
+  /// No description provided for @journalMoodHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you feel?'**
+  String get journalMoodHeading;
+
+  /// No description provided for @journalOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose any that fit, or skip.'**
+  String get journalOptional;
+
+  /// No description provided for @startDictation.
+  ///
+  /// In en, this message translates to:
+  /// **'Start dictation'**
+  String get startDictation;
+
+  /// No description provided for @stopDictation.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopDictation;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get listening;
+
+  /// No description provided for @speechPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow speech and microphone access in Settings.'**
+  String get speechPermission;
+
+  /// No description provided for @speechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation is unavailable. You can keep typing.'**
+  String get speechUnavailable;
+
+  /// No description provided for @speechLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition is unavailable in this language.'**
+  String get speechLanguage;
+
+  /// No description provided for @saveEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Save entry'**
+  String get saveEntry;
+
+  /// No description provided for @savingEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your entry…'**
+  String get savingEntry;
+
+  /// No description provided for @retryJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryJournal;
+
+  /// No description provided for @emptyJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a few words first.'**
+  String get emptyJournal;
+
+  /// No description provided for @journalStorageError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t write to storage. Check available space.'**
+  String get journalStorageError;
+
+  /// No description provided for @journalReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t read the journal file.'**
+  String get journalReadError;
+
+  /// No description provided for @journalFeedbackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t prepare your reflection.'**
+  String get journalFeedbackError;
+
+  /// No description provided for @missingEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry could not be found.'**
+  String get missingEntry;
+
+  /// No description provided for @affirmationHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s affirmation'**
+  String get affirmationHeading;
+
+  /// No description provided for @actionHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Micro-action'**
+  String get actionHeading;
+
+  /// No description provided for @crisisHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Support is here'**
+  String get crisisHeading;
+
+  /// No description provided for @crisisCare.
+  ///
+  /// In en, this message translates to:
+  /// **'You deserve support. Reach out to someone you trust.'**
+  String get crisisCare;
+
+  /// No description provided for @crisisImmediate.
+  ///
+  /// In en, this message translates to:
+  /// **'If you’re in immediate danger, call local emergency services now.'**
+  String get crisisImmediate;
+
+  /// No description provided for @openSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Find support'**
+  String get openSupport;
+
+  /// No description provided for @returnToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Today'**
+  String get returnToday;
+
+  /// No description provided for @contactError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open this contact. Copy the details below.'**
+  String get contactError;
+
+  /// No description provided for @reminderHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning reminder'**
+  String get reminderHeading;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reminder time'**
+  String get reminderTime;
+
+  /// No description provided for @reminderDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications in Settings to receive reminders.'**
+  String get reminderDenied;
+
+  /// No description provided for @reminderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update your reminder. Try again.'**
+  String get reminderError;
+
+  /// No description provided for @reminderNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your morning journal'**
+  String get reminderNoticeTitle;
+
+  /// No description provided for @reminderNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to write down what’s on your mind.'**
+  String get reminderNoticeBody;
+
+  /// No description provided for @journalMood.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, calm{Calm} hopeful{Hopeful} tense{Tense} tired{Tired} relieved{Relieved} low{Low} scattered{Distracted} grateful{Grateful} other{—}}'**
+  String journalMood(String id);
+
+  /// No description provided for @journalAffirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, calm{I can carry this quiet moment with me.} hopeful{I can give one hope a little room today.} tense{I can pause before deciding what comes next.} tired{I can give myself a moment of rest.} relieved{I can notice what feels easier now.} low{I can take today at my own pace.} scattered{I can return to one thing at a time.} grateful{I can hold on to one thing I appreciate.} balanced{I can make space for what I feel today.} other{—}}'**
+  String journalAffirmation(String id);
+
+  /// No description provided for @journalAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, wood{Write down one thing you want to try today.} fire{Send someone a short thank-you.} earth{Put one thing on your desk back in place.} metal{Cross one optional task off today’s list.} water{Pour a glass of water and take a sip.} other{—}}'**
+  String journalAction(String id);
+
+  /// No description provided for @crisisService.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, mainland{Mainland China · Mental health support} hope{Mainland China · Hope 24 crisis support} hongkong{Hong Kong · The Samaritan Befrienders} taiwan{Taiwan · Emotional support} us{United States · Suicide and crisis support} canada{Canada · Suicide crisis support} samaritans{UK · Samaritans listening service} nhs{Great Britain · Urgent NHS advice} directory{Find a helpline by country} other{—}}'**
+  String crisisService(String id);
+
+  /// No description provided for @startingDictation.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing dictation…'**
+  String get startingDictation;
+
+  /// No description provided for @finishingDictation.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing dictation…'**
+  String get finishingDictation;
+
+  /// No description provided for @selectedMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selectedMood;
 }
 
 class _AppLocalizationsDelegate

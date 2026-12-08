@@ -4,9 +4,10 @@ import 'package:vela/features/onboarding/data/profile_repository.dart';
 import 'onboarding_test_support.dart';
 
 Future<void> pumpApp(WidgetTester tester, String locale) async {
-  final prefs = await openPreferences(isolatedDirectory());
+  final directory = isolatedDirectory();
+  final prefs = await openPreferences(directory);
   await ProfileRepository(prefs).save(beijingProfile());
-  await pumpVela(tester, prefs, locale: locale);
+  await pumpVela(tester, prefs, locale: locale, journalDirectory: directory);
 }
 
 void main() {

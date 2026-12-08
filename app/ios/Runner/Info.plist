@@ -29,6 +29,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Use the microphone to dictate your journal entry.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Apple’s speech recognition transcribes your words into your journal.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

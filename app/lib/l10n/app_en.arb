@@ -82,5 +82,75 @@
         "type": "String"
       }
     }
-  }
+  },
+  "writeEntry": "Write an entry",
+  "writeAnother": "Write another entry",
+  "viewEntry": "Read entry",
+  "journalPrompt": "What stayed with you today?",
+  "journalHint": "Write what happened today…",
+  "journalMoodHeading": "How did you feel?",
+  "journalOptional": "Choose any that fit, or skip.",
+  "startDictation": "Start dictation",
+  "stopDictation": "Stop",
+  "listening": "Listening",
+  "speechPermission": "Allow speech and microphone access in Settings.",
+  "speechUnavailable": "Dictation is unavailable. You can keep typing.",
+  "speechLanguage": "Speech recognition is unavailable in this language.",
+  "saveEntry": "Save entry",
+  "savingEntry": "Saving your entry…",
+  "retryJournal": "Retry",
+  "emptyJournal": "Write a few words first.",
+  "journalStorageError": "Couldn’t write to storage. Check available space.",
+  "journalReadError": "Couldn’t read the journal file.",
+  "journalFeedbackError": "Couldn’t prepare your reflection.",
+  "missingEntry": "This entry could not be found.",
+  "affirmationHeading": "Today’s affirmation",
+  "actionHeading": "Micro-action",
+  "crisisHeading": "Support is here",
+  "crisisCare": "You deserve support. Reach out to someone you trust.",
+  "crisisImmediate": "If you’re in immediate danger, call local emergency services now.",
+  "openSupport": "Find support",
+  "returnToday": "Return to Today",
+  "contactError": "Couldn’t open this contact. Copy the details below.",
+  "reminderHeading": "Morning reminder",
+  "reminderTime": "Set reminder time",
+  "reminderDenied": "Allow notifications in Settings to receive reminders.",
+  "reminderError": "Couldn’t update your reminder. Try again.",
+  "reminderNoticeTitle": "Your morning journal",
+  "reminderNoticeBody": "Take a moment to write down what’s on your mind.",
+  "journalMood": "{id, select, calm{Calm} hopeful{Hopeful} tense{Tense} tired{Tired} relieved{Relieved} low{Low} scattered{Distracted} grateful{Grateful} other{—}}",
+  "@journalMood": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "journalAffirmation": "{id, select, calm{I can carry this quiet moment with me.} hopeful{I can give one hope a little room today.} tense{I can pause before deciding what comes next.} tired{I can give myself a moment of rest.} relieved{I can notice what feels easier now.} low{I can take today at my own pace.} scattered{I can return to one thing at a time.} grateful{I can hold on to one thing I appreciate.} balanced{I can make space for what I feel today.} other{—}}",
+  "@journalAffirmation": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "journalAction": "{id, select, wood{Write down one thing you want to try today.} fire{Send someone a short thank-you.} earth{Put one thing on your desk back in place.} metal{Cross one optional task off today’s list.} water{Pour a glass of water and take a sip.} other{—}}",
+  "@journalAction": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "crisisService": "{id, select, mainland{Mainland China · Mental health support} hope{Mainland China · Hope 24 crisis support} hongkong{Hong Kong · The Samaritan Befrienders} taiwan{Taiwan · Emotional support} us{United States · Suicide and crisis support} canada{Canada · Suicide crisis support} samaritans{UK · Samaritans listening service} nhs{Great Britain · Urgent NHS advice} directory{Find a helpline by country} other{—}}",
+  "@crisisService": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "startingDictation": "Preparing dictation…",
+  "finishingDictation": "Finishing dictation…",
+  "selectedMood": "Selected"
 }

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_linux/shared_preferences_linux.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:vela/app.dart';
+import 'package:vela/features/journal/data/journal_repository.dart';
 import 'package:vela/features/onboarding/data/profile_repository.dart';
 import 'package:vela/features/onboarding/domain/user_profile.dart';
 
@@ -53,12 +54,21 @@ Future<void> pumpVela(
   WidgetTester tester,
   SharedPreferences prefs, {
   String locale = 'en',
+  String? region,
+  Directory? journalDirectory,
 }) async {
-  tester.platformDispatcher.localesTestValue = [Locale(locale)];
+  tester.platformDispatcher.localeTestValue = Locale(locale, region);
+  addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+  tester.platformDispatcher.localesTestValue = [Locale(locale, region)];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        journalDirectoryProvider.overrideWithValue(
+          journalDirectory ?? isolatedDirectory(),
+        ),
+      ],
       child: const VelaApp(),
     ),
   );

@@ -227,4 +227,190 @@ class AppLocalizationsEn extends AppLocalizations {
   String minutesValue(String minutes) {
     return '$minutes min';
   }
+
+  @override
+  String get writeEntry => 'Write an entry';
+
+  @override
+  String get writeAnother => 'Write another entry';
+
+  @override
+  String get viewEntry => 'Read entry';
+
+  @override
+  String get journalPrompt => 'What stayed with you today?';
+
+  @override
+  String get journalHint => 'Write what happened today…';
+
+  @override
+  String get journalMoodHeading => 'How did you feel?';
+
+  @override
+  String get journalOptional => 'Choose any that fit, or skip.';
+
+  @override
+  String get startDictation => 'Start dictation';
+
+  @override
+  String get stopDictation => 'Stop';
+
+  @override
+  String get listening => 'Listening';
+
+  @override
+  String get speechPermission =>
+      'Allow speech and microphone access in Settings.';
+
+  @override
+  String get speechUnavailable =>
+      'Dictation is unavailable. You can keep typing.';
+
+  @override
+  String get speechLanguage =>
+      'Speech recognition is unavailable in this language.';
+
+  @override
+  String get saveEntry => 'Save entry';
+
+  @override
+  String get savingEntry => 'Saving your entry…';
+
+  @override
+  String get retryJournal => 'Retry';
+
+  @override
+  String get emptyJournal => 'Write a few words first.';
+
+  @override
+  String get journalStorageError =>
+      'Couldn’t write to storage. Check available space.';
+
+  @override
+  String get journalReadError => 'Couldn’t read the journal file.';
+
+  @override
+  String get journalFeedbackError => 'Couldn’t prepare your reflection.';
+
+  @override
+  String get missingEntry => 'This entry could not be found.';
+
+  @override
+  String get affirmationHeading => 'Today’s affirmation';
+
+  @override
+  String get actionHeading => 'Micro-action';
+
+  @override
+  String get crisisHeading => 'Support is here';
+
+  @override
+  String get crisisCare =>
+      'You deserve support. Reach out to someone you trust.';
+
+  @override
+  String get crisisImmediate =>
+      'If you’re in immediate danger, call local emergency services now.';
+
+  @override
+  String get openSupport => 'Find support';
+
+  @override
+  String get returnToday => 'Return to Today';
+
+  @override
+  String get contactError =>
+      'Couldn’t open this contact. Copy the details below.';
+
+  @override
+  String get reminderHeading => 'Morning reminder';
+
+  @override
+  String get reminderTime => 'Set reminder time';
+
+  @override
+  String get reminderDenied =>
+      'Allow notifications in Settings to receive reminders.';
+
+  @override
+  String get reminderError => 'Couldn’t update your reminder. Try again.';
+
+  @override
+  String get reminderNoticeTitle => 'Your morning journal';
+
+  @override
+  String get reminderNoticeBody =>
+      'Take a moment to write down what’s on your mind.';
+
+  @override
+  String journalMood(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'calm': 'Calm',
+      'hopeful': 'Hopeful',
+      'tense': 'Tense',
+      'tired': 'Tired',
+      'relieved': 'Relieved',
+      'low': 'Low',
+      'scattered': 'Distracted',
+      'grateful': 'Grateful',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String journalAffirmation(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'calm': 'I can carry this quiet moment with me.',
+      'hopeful': 'I can give one hope a little room today.',
+      'tense': 'I can pause before deciding what comes next.',
+      'tired': 'I can give myself a moment of rest.',
+      'relieved': 'I can notice what feels easier now.',
+      'low': 'I can take today at my own pace.',
+      'scattered': 'I can return to one thing at a time.',
+      'grateful': 'I can hold on to one thing I appreciate.',
+      'balanced': 'I can make space for what I feel today.',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String journalAction(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'wood': 'Write down one thing you want to try today.',
+      'fire': 'Send someone a short thank-you.',
+      'earth': 'Put one thing on your desk back in place.',
+      'metal': 'Cross one optional task off today’s list.',
+      'water': 'Pour a glass of water and take a sip.',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String crisisService(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'mainland': 'Mainland China · Mental health support',
+      'hope': 'Mainland China · Hope 24 crisis support',
+      'hongkong': 'Hong Kong · The Samaritan Befrienders',
+      'taiwan': 'Taiwan · Emotional support',
+      'us': 'United States · Suicide and crisis support',
+      'canada': 'Canada · Suicide crisis support',
+      'samaritans': 'UK · Samaritans listening service',
+      'nhs': 'Great Britain · Urgent NHS advice',
+      'directory': 'Find a helpline by country',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get startingDictation => 'Preparing dictation…';
+
+  @override
+  String get finishingDictation => 'Finishing dictation…';
+
+  @override
+  String get selectedMood => 'Selected';
 }

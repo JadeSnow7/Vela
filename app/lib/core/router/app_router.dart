@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/journal/presentation/crisis_support_page.dart';
+import '../../features/journal/presentation/journal_composer_page.dart';
+import '../../features/journal/presentation/journal_detail_page.dart';
 import '../../features/onboarding/presentation/onboarding_controller.dart';
 import '../../features/onboarding/presentation/onboarding_page.dart';
 import '../../features/onboarding/presentation/profile_card_page.dart';
@@ -38,6 +41,18 @@ final routerProvider = Provider((ref) {
       GoRoute(
         path: '/profile-card',
         builder: (_, _) => const ProfileCardPage(),
+      ),
+      GoRoute(
+        path: '/journal/new',
+        builder: (_, _) => const JournalComposerPage(),
+      ),
+      GoRoute(
+        path: '/journal/:id',
+        builder: (_, state) => JournalDetailPage(state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/crisis-support',
+        builder: (_, _) => const CrisisSupportPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),

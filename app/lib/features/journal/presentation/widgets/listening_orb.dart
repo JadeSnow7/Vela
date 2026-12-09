@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/vela_assets.dart';
+
 class ListeningOrb extends StatefulWidget {
   const ListeningOrb({super.key});
   @override
@@ -31,35 +33,23 @@ class _ListeningOrbState extends State<ListeningOrb>
   }
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      size: const Size.square(52),
-      painter: _OrbPainter(_breath, Theme.of(context).colorScheme),
-    ),
-  );
-}
-
-class _OrbPainter extends CustomPainter {
-  _OrbPainter(this.animation, this.colors) : super(repaint: animation);
-  final Animation<double> animation;
-  final ColorScheme colors;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.shortestSide * (.39 + .08 * animation.value);
-    final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          colors.onPrimary,
-          colors.primary.withValues(alpha: .48),
-          colors.primary.withValues(alpha: 0),
-        ],
-        stops: const [0, .55, 1],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawCircle(center, radius, paint);
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: _breath,
+        builder: (context, child) {
+          final scale = reduced ? 1.0 : 0.94 + 0.12 * _breath.value;
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Image.asset(
+          reduced ? VelaAssets.btnVoiceOrbIdle : VelaAssets.btnVoiceOrbActive,
+          width: 60,
+          height: 60,
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(_OrbPainter old) =>
-      colors != old.colors || animation != old.animation;
 }

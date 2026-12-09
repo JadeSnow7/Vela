@@ -84,7 +84,10 @@ void main() {
       );
       await cloud.importLocalCache(dir);
       expect(cloud.loadAll().single.id, legacyId);
-      expect(await client.from('journal_entries').select(), isEmpty);
+      expect(
+        (await client.from('journal_entries').select().single())['content'],
+        content,
+      );
       await cloud.setMicroActionDone(legacyId, true);
       final first = await client.from('journal_entries').select().single();
       final remoteId = remoteJournalId(legacyId, client.auth.currentUser!.id);
@@ -95,6 +98,7 @@ void main() {
           .from('journal_entries')
           .update({'content': edit})
           .eq('id', remoteId);
+      await cloud.importLocalCache(dir);
       await cloud.setMicroActionDone(legacyId, false);
       final updated = await client.from('journal_entries').select().single();
       expect(updated['content'], edit);

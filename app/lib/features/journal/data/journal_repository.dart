@@ -22,7 +22,8 @@ final journalRepositoryProvider = Provider(
 
 class JournalRepository {
   JournalRepository(Directory directory, [this.client])
-    : _file = File.fromUri(
+    : _owner = client?.auth.currentUser!.id,
+      _file = File.fromUri(
         directory.uri.resolve(
           client == null
               ? 'journal_entries.json'
@@ -31,14 +32,46 @@ class JournalRepository {
       );
 
   final File _file;
+  final String? _owner;
   final SupabaseClient? client;
   Future<void> _pending = Future.value();
 
   Future<void> importLocalCache(Directory directory) async {
-    final local = JournalRepository(directory)._file;
-    if (!await local.exists()) return;
-    final copy = await local.copy('${_file.path}.tmp');
-    await copy.rename(_file.path);
+    final legacy = JournalRepository(directory).loadAll();
+    if (legacy.isEmpty) return;
+    final owner = _owner;
+    String key(JournalEntry entry) =>
+        owner == null ? entry.id : remoteJournalId(entry.id, owner);
+    await _update((entries) async {
+      final scoped = {for (final entry in entries) key(entry): entry};
+      for (final entry in legacy) {
+        final id = key(entry);
+        final selected = scoped.putIfAbsent(id, () {
+          entries.add(entry);
+          return entry;
+        });
+        await _sync(selected, ignoreDuplicates: true);
+      }
+    });
+  }
+
+  Future<void> syncFromCloud() async {
+    final cloud = client!;
+    await _update((entries) async {
+      entries.clear();
+      for (var offset = 0; ; offset += 500) {
+        final page = await cloud
+            .from('journal_entries')
+            .select(
+              'id,local_date_key,created_at,updated_at,content,moods,crisis_triggered,affirmation,micro_action,micro_action_done',
+            )
+            .eq('user_id', _owner!)
+            .order('id')
+            .range(offset, offset + 499);
+        entries.addAll(page.map(JournalEntry.fromDatabaseRow));
+        if (page.length < 500) break;
+      }
+    });
   }
 
   List<JournalEntry> loadAll() {
@@ -83,7 +116,7 @@ class JournalRepository {
         final cloud = client;
         if (cloud == null) return;
         final entry = entries[index];
-        final owner = cloud.auth.currentUser!.id;
+        final owner = _owner!;
         final updated = await cloud
             .from('journal_entries')
             .update({
@@ -97,15 +130,19 @@ class JournalRepository {
         if (updated.isEmpty) await _sync(entry);
       });
 
-  Future<void> _sync(JournalEntry entry, {Map<String, Object>? memory}) async {
+  Future<void> _sync(
+    JournalEntry entry, {
+    Map<String, Object>? memory,
+    bool ignoreDuplicates = false,
+  }) async {
     final cloud = client;
     if (cloud == null) return;
-    final userId = cloud.auth.currentUser!.id;
+    final userId = _owner!;
     await cloud.from('journal_entries').upsert({
       ...entry.toDatabaseRow(userId),
       'user_id': userId,
       if (memory != null || entry.crisisTriggered) 'extracted_memory': memory,
-    });
+    }, ignoreDuplicates: ignoreDuplicates);
   }
 
   Future<List<JournalEntry>> _update(

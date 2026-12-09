@@ -20,71 +20,81 @@ import '../journal/journal_test.dart' show tap, waitForIo;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   useLiveHttp();
-  test(
-    'capture sends only the eight approved event shapes over real HTTP',
-    () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      addTearDown(() => server.close(force: true));
-      final payloads = <String, dynamic>{};
-      server.listen((request) async {
-        expect(request.method, 'POST');
-        expect(request.uri.path, '/capture/');
-        expect(request.headers.contentType?.mimeType, 'application/json');
-        final payload =
-            jsonDecode(await utf8.decoder.bind(request).join()) as Map;
-        expect(payload.keys.toSet(), {
-          'api_key',
-          'event',
-          'distinct_id',
-          'properties',
-        });
-        expect(payload['api_key'], 'local-test-project');
-        expect(payload['distinct_id'], 'installation');
-        payloads[payload['event']] = payload['properties'];
-        await request.response.close();
+  test('capture sends only the approved event shapes over real HTTP', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final payloads = <String, dynamic>{};
+    server.listen((request) async {
+      expect(request.method, 'POST');
+      expect(request.uri.path, '/capture/');
+      expect(request.headers.contentType?.mimeType, 'application/json');
+      final payload =
+          jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+      expect(payload.keys.toSet(), {
+        'api_key',
+        'event',
+        'distinct_id',
+        'properties',
       });
-      final host = 'http://127.0.0.1:${server.port}';
-      final analytics = VelaAnalytics(
-        apiKey: 'local-test-project',
-        host: host,
-        distinctId: () async => 'installation',
-      );
-      await analytics.onboardingCompleted();
-      await analytics.journalSaved(2, true, false);
-      await analytics.tarotDrawn(false);
-      await analytics.paywallViewed(true);
-      await analytics.deepReadingCompleted(true, true);
-      await analytics.followupSent(true, 2);
-      await analytics.weeklyReportViewed(2, true);
-      await analytics.tomorrowActionAdded('manual');
-      expect(payloads, {
-        'onboarding_completed': <String, dynamic>{},
-        'journal_saved': {
-          'mood_count': 2,
-          'used_voice': true,
-          'crisis_triggered': false,
-        },
-        'tarot_drawn': {'spread_type': 'single'},
-        'paywall_viewed': {'source': 'followup'},
-        'deep_reading_completed': {
-          'spread_type': 'three',
-          'has_citations': true,
-        },
-        'followup_sent': {'target_type': 'journal', 'turn_number': 2},
-        'weekly_report_viewed': {'journal_days': 2, 'limited_material': true},
-        'tomorrow_action_added': {'source_type': 'manual'},
-      });
-      expect(
-        () => analytics.tomorrowActionAdded('private note'),
-        throwsArgumentError,
-      );
-      await VelaAnalytics(
-        apiKey: '',
-        host: host,
-        distinctId: () async => fail('disabled analytics accessed identity'),
-      ).onboardingCompleted();
-    },
-  );
+      expect(payload['api_key'], 'local-test-project');
+      expect(payload['distinct_id'], 'installation');
+      payloads[payload['event']] = payload['properties'];
+      await request.response.close();
+    });
+    final host = 'http://127.0.0.1:${server.port}';
+    final analytics = VelaAnalytics(
+      apiKey: 'local-test-project',
+      host: host,
+      distinctId: () async => 'installation',
+    );
+    await analytics.onboardingCompleted();
+    await analytics.journalSaved(2, true, false);
+    await analytics.todayInsightOpened();
+    await analytics.tarotDrawn(false);
+    await analytics.paywallViewed(true);
+    await analytics.deepReadingCompleted(true, true);
+    await analytics.followupSent(true, 2);
+    await analytics.weeklyReportViewed(2, true);
+    await analytics.tomorrowActionAdded('manual');
+    await analytics.accountLinked('apple');
+    await analytics.purchaseCompleted('vela_pack_15', false);
+    await analytics.purchaseRestored(true);
+    expect(() => analytics.accountLinked('private text'), throwsArgumentError);
+    expect(
+      () => analytics.purchaseCompleted('private text', false),
+      throwsArgumentError,
+    );
+    expect(payloads, {
+      'account_linked': {'provider': 'apple'},
+      'purchase_completed': {
+        'product_id': 'vela_pack_15',
+        'is_subscription': false,
+      },
+      'purchase_restored': {'has_active_entitlement': true},
+      'onboarding_completed': <String, dynamic>{},
+      'journal_saved': {
+        'mood_count': 2,
+        'used_voice': true,
+        'crisis_triggered': false,
+      },
+      'today_insight_opened': <String, dynamic>{},
+      'tarot_drawn': {'spread_type': 'single'},
+      'paywall_viewed': {'source': 'followup'},
+      'deep_reading_completed': {'spread_type': 'three', 'has_citations': true},
+      'followup_sent': {'target_type': 'journal', 'turn_number': 2},
+      'weekly_report_viewed': {'journal_days': 2, 'limited_material': true},
+      'tomorrow_action_added': {'source_type': 'manual'},
+    });
+    expect(
+      () => analytics.tomorrowActionAdded('private note'),
+      throwsArgumentError,
+    );
+    await VelaAnalytics(
+      apiKey: '',
+      host: host,
+      distinctId: () async => fail('disabled analytics accessed identity'),
+    ).onboardingCompleted();
+  });
 
   late Directory dir;
   late SharedPreferences prefs;

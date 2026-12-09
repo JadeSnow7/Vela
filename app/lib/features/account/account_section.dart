@@ -3,13 +3,18 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'native_credentials.dart';
+
 import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'account_service.dart';
 
 class AccountSection extends ConsumerStatefulWidget {
-  const AccountSection({super.key});
+  const AccountSection({super.key, this.authOnly = false});
+  final bool authOnly;
   @override
   ConsumerState<AccountSection> createState() => _AccountSectionState();
 }
@@ -17,6 +22,59 @@ class AccountSection extends ConsumerStatefulWidget {
 class _AccountSectionState extends ConsumerState<AccountSection> {
   bool busy = false;
   String? error;
+
+  Future<bool> confirmSwitch() async {
+    if (!mounted) return false;
+    final l = AppLocalizations.of(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            scrollable: true,
+            title: Text(l.switchAccount),
+            content: Text(l.switchNotice),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: Text(l.keepAccount),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(l.switchAccount),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<void> changeAccount(
+    Future<void> Function(AccountService) action,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final service = ref.read(accountServiceProvider);
+    final original = service.client?.auth.currentUser?.id;
+    final recovering = service.needsHydration;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await action(service);
+    } catch (e) {
+      if (mounted && !authorizationCancelled(e)) {
+        setState(() => error = l.authFailed);
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+      if (original != service.client?.auth.currentUser?.id ||
+          recovering && !service.needsHydration) {
+        for (final entry in container.allProviders().toList()) {
+          container.invalidate(entry.provider);
+        }
+      }
+    }
+  }
 
   Future<void> export(BuildContext anchor) async {
     final l = AppLocalizations.of(context);
@@ -87,11 +145,10 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
       for (final entry in container.allProviders().toList()) {
         container.invalidate(entry.provider);
       }
-    } catch (_) {
-      if (mounted) {
+    } catch (e) {
+      if (mounted && !authorizationCancelled(e)) {
         setState(
-          () => error =
-              service.prefs.getBool(AccountService.pendingCleanup) == true
+          () => error = AccountService.hasPendingCleanup(service.prefs)
               ? l.cleanupFailed
               : l.accountDeleteFailed,
         );
@@ -105,27 +162,76 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final service = ref.watch(accountServiceProvider);
+    final user = service.client?.auth.currentUser;
+    final linked = service.providers;
+    final guest = user == null || user.isAnonymous;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l.accountSection, style: theme.textTheme.titleLarge),
-        ListTile(
-          title: Text(l.aboutTitle),
-          onTap: busy ? null : () => context.push('/about'),
-        ),
-        Builder(
-          builder: (anchor) => ListTile(
-            title: Text(l.exportAccount),
-            onTap: busy ? null : () => export(anchor),
+        if (!widget.authOnly)
+          Text(l.accountSection, style: theme.textTheme.titleLarge),
+        if (!widget.authOnly || service.client != null)
+          Text(
+            guest
+                ? l.guestAccount
+                : [
+                    if (linked.contains('apple')) 'Apple',
+                    if (linked.contains('google')) 'Google',
+                    if (user.email?.isNotEmpty == true) user.email!,
+                  ].join(' · '),
           ),
-        ),
-        ListTile(
-          title: Text(
-            l.deleteAccount,
-            style: TextStyle(color: theme.colorScheme.error),
+        if (service.needsHydration) ...[
+          Text(l.hydrationNotice),
+          OutlinedButton(
+            onPressed: busy
+                ? null
+                : () => changeAccount((s) => s.hydrateAccount()),
+            child: Text(l.retryJournal),
           ),
-          onTap: busy ? null : delete,
-        ),
+        ] else if (service.client != null) ...[
+          for (final provider in [
+            if (Platform.isIOS && !linked.contains('apple'))
+              OAuthProvider.apple,
+            if (!linked.contains('google')) OAuthProvider.google,
+          ])
+            OutlinedButton(
+              onPressed: busy
+                  ? null
+                  : () => changeAccount(
+                      (s) => s.connect(provider, confirmSwitch),
+                    ),
+              child: Text(
+                provider == OAuthProvider.apple
+                    ? l.appleSignIn
+                    : l.googleSignIn,
+              ),
+            ),
+        ],
+        if (!guest)
+          TextButton(
+            onPressed: busy ? null : () => changeAccount((s) => s.signOut()),
+            child: Text(l.signOut),
+          ),
+        if (!widget.authOnly) ...[
+          ListTile(
+            title: Text(l.aboutTitle),
+            onTap: busy ? null : () => context.push('/about'),
+          ),
+          Builder(
+            builder: (anchor) => ListTile(
+              title: Text(l.exportAccount),
+              onTap: busy ? null : () => export(anchor),
+            ),
+          ),
+          ListTile(
+            title: Text(
+              l.deleteAccount,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+            onTap: busy ? null : delete,
+          ),
+        ],
         if (busy) const LinearProgressIndicator(),
         if (error != null)
           Semantics(

@@ -501,16 +501,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get freeExhausted => '3 次免费推演已用完。你仍可免费写日记、抽牌和阅读基础牌意。';
 
   @override
-  String get monthlyOffer => '月度订阅 · 推荐';
+  String get monthlyOffer => 'Vela Pro 月订阅';
 
   @override
-  String get monthlyDetail => '无限次推演与追问，无广告。价格待定。';
+  String get monthlyDetail => '订阅期间可使用深度解读和追问。';
 
   @override
   String get packOffer => '次数包';
 
   @override
-  String get packDetail => '5 / 15 / 40 次，永不过期。价格待定。';
+  String get packDetail => '次数包一次购买，长期有效。';
 
   @override
   String get rewardOffer => '用短广告兑换一次解读';
@@ -926,4 +926,159 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get disclaimerBody =>
       'Vela 用于记录与自我回顾。AI 建议和牌面解读可能出错，无法预测结果或提供专业的医疗、财务及法律意见。是否采取行动由你决定。Vela 无法监护人身安全或代为呼救。如有迫切危险，请联系当地紧急服务，或请身边可信的人陪伴你。';
+
+  @override
+  String get themeSection => '主题与外观';
+
+  @override
+  String get themeStyleLabel => '视觉风格';
+
+  @override
+  String get themeStyleCeladon => '静谧青玉';
+
+  @override
+  String get themeStylePineInk => '松烟宣纸';
+
+  @override
+  String get themeStyleMoonlight => '月光手稿';
+
+  @override
+  String get themeStyleGarden => '心愿花园';
+
+  @override
+  String get themeStyleLunarAir => '月镜清风';
+
+  @override
+  String get moonRhythmHeading => '我的节律';
+
+  @override
+  String get todayInsightTitle => '今日启示';
+
+  @override
+  String get todayInsightSubtitle => '抽一张牌，看清此刻方向';
+
+  @override
+  String moonRhythmPosition(int phase) {
+    return '月相，第 $phase 阶段，共 7 个阶段';
+  }
+
+  @override
+  String get themeStyleStarry => '星夜档案';
+
+  @override
+  String get themeModeLabel => '外观模式';
+
+  @override
+  String get themeModeSystem => '跟随系统';
+
+  @override
+  String get themeModeLight => '浅色';
+
+  @override
+  String get themeModeDark => '深色';
+
+  @override
+  String get guestAccount => '访客账号';
+
+  @override
+  String get appleSignIn => '使用 Apple 登录';
+
+  @override
+  String get googleSignIn => '使用 Google 登录';
+
+  @override
+  String get signOut => '退出登录';
+
+  @override
+  String get switchAccount => '切换账号';
+
+  @override
+  String get switchNotice =>
+      '此登录方式已关联其他 Vela 账号。切换后将显示该账号的记录。当前记录不会合并，访客记录可能无法再次访问。';
+
+  @override
+  String get authFailed => '操作未完成。请检查网络和账号设置后重试。';
+
+  @override
+  String get hydrationNotice => '请完成同步，查看你的记录。';
+
+  @override
+  String get billingBenefit => '选择适合你的日记深度解读方式。';
+
+  @override
+  String get storeUnavailable => '暂时无法连接商店，请稍后重试。';
+
+  @override
+  String subscribePrice(String price) {
+    return '订阅 · 每月 $price';
+  }
+
+  @override
+  String buyReadings(String price, int count) {
+    return '$count 次解读 · $price';
+  }
+
+  @override
+  String get renewalNotice => '按月扣费，自动续订。你可随时在 Apple 账户设置中取消。';
+
+  @override
+  String get trialPrice => '免费试用';
+
+  @override
+  String introOffer(String price, String period, int cycles) {
+    return '符合条件可享：每 $period $price，共 $cycles 期，之后按月价续订。';
+  }
+
+  @override
+  String get restorePurchases => '恢复购买';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get termsOfUse => '使用条款';
+
+  @override
+  String get purchaseAwaitingApproval => '购买正在等待 App Store 批准。';
+
+  @override
+  String get restoredNotice => '订阅已恢复。';
+
+  @override
+  String get purchaseNotice => '现在可以开始解读了。';
+
+  @override
+  String get pendingNotice => '商店已确认购买，权益正在同步。';
+
+  @override
+  String get noRestoreNotice => '没有可恢复的有效订阅。';
+
+  @override
+  String get transactionFailed => '暂时无法确认，请核对购买记录后再试。';
+
+  @override
+  String get linkFailed => '链接未能打开，请稍后再试。';
+
+  @override
+  String get purchaseDisclaimer => 'AI 解读仅供参考，行动由你决定。';
+
+  @override
+  String storeDays(int n) {
+    return '$n 天';
+  }
+
+  @override
+  String storeWeeks(int n) {
+    return '$n 周';
+  }
+
+  @override
+  String storeMonths(int n) {
+    return '$n 个月';
+  }
+
+  @override
+  String storeYears(int n) {
+    return '$n 年';
+  }
 }

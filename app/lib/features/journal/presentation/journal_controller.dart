@@ -50,6 +50,7 @@ class JournalController extends Notifier<AsyncValue<List<JournalEntry>>> {
     if (content.trim().isEmpty) {
       throw const FormatException('Empty journal content');
     }
+    final repository = ref.read(journalRepositoryProvider);
     final now = DateTime.now().toUtc();
     final crisis = CrisisDetector.detect(content);
     final feedback = crisis
@@ -76,9 +77,7 @@ class JournalController extends Notifier<AsyncValue<List<JournalEntry>>> {
       microAction: feedback.microAction,
     );
     state = AsyncData(
-      await ref
-          .read(journalRepositoryProvider)
-          .save(entry, memory: feedback.extractedMemory),
+      await repository.save(entry, memory: feedback.extractedMemory),
     );
     unawaited(
       ref

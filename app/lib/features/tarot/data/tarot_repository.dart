@@ -31,11 +31,12 @@ final entitlementsProvider = FutureProvider(
 );
 
 class TarotRepository {
-  TarotRepository(this.directory, [this.client, this.analytics]);
+  TarotRepository(this.directory, [this.client, this.analytics])
+    : owner = client?.auth.currentUser!.id;
   final Directory directory;
   final VelaAnalytics? analytics;
   final SupabaseClient? client;
-  String? get owner => client?.auth.currentUser!.id;
+  final String? owner;
   File _file(String table) => File.fromUri(
     directory.uri.resolve(owner == null ? '$table.json' : '$table.$owner.json'),
   );

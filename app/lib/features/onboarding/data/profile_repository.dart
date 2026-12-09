@@ -27,9 +27,52 @@ class ProfileRepository {
       : 'onboarding.profile.${client!.auth.currentUser!.id}';
 
   Future<void> importLocalCache() async {
-    final original = preferences.getString(ProfileRepository(preferences)._key);
-    if (original != null && !await preferences.setString(_key, original)) {
+    final profile = await importLegacyProfile(preferences, _key);
+    final cloud = client;
+    if (profile == null || cloud == null) return;
+    await cloud
+        .from('user_profiles')
+        .upsert(
+          {'user_id': cloud.auth.currentUser!.id, ...profile.toDatabaseRow()},
+          onConflict: 'user_id',
+          ignoreDuplicates: true,
+        );
+  }
+
+  static Future<UserProfile?> importLegacyProfile(
+    SharedPreferences preferences,
+    String key,
+  ) async {
+    final scoped = preferences.getString(key);
+    final data = scoped ?? preferences.getString('onboarding.profile');
+    if (data == null) return null;
+    final profile = UserProfile.fromJson(
+      jsonDecode(data) as Map<String, dynamic>,
+    );
+    if (scoped == null && !await preferences.setString(key, data)) {
       throw StateError('Could not import profile');
+    }
+    return profile;
+  }
+
+  Future<void> syncFromCloud() async {
+    final cloud = client!;
+    final owner = cloud.auth.currentUser!.id;
+    final key = _key;
+    final row = await cloud
+        .from('user_profiles')
+        .select()
+        .eq('user_id', owner)
+        .maybeSingle();
+    if (row == null) {
+      if (!await preferences.remove(key)) {
+        throw StateError('Could not clear profile');
+      }
+      return;
+    }
+    final profile = UserProfile.fromDatabaseRow(row);
+    if (!await preferences.setString(key, jsonEncode(profile.toJson()))) {
+      throw StateError('Could not store cloud profile');
     }
   }
 
@@ -43,15 +86,18 @@ class ProfileRepository {
 
   Future<void> save(UserProfile profile) async {
     final cloud = client;
+    if (cloud != null && cloud.auth.currentUser == null) {
+      await cloud.auth.signInAnonymously();
+    }
+    final key = _key;
     if (cloud != null) {
-      if (cloud.auth.currentUser == null) await cloud.auth.signInAnonymously();
       await cloud.from('user_profiles').upsert({
         'user_id': cloud.auth.currentUser!.id,
         ...profile.toDatabaseRow(),
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       });
     }
-    if (!await preferences.setString(_key, jsonEncode(profile.toJson()))) {
+    if (!await preferences.setString(key, jsonEncode(profile.toJson()))) {
       throw StateError('Could not save profile');
     }
   }

@@ -1,47 +1,60 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../theme/theme_controller.dart';
+import '../theme/vela_theme_visuals.dart';
+import '../theme/vela_theme.dart';
+import '../widgets/vela_chrome.dart';
 
-class HomeShell extends StatelessWidget {
+class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: CupertinoTabBar(
-        currentIndex: shell.currentIndex,
-        onTap: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        backgroundColor: colors.surface,
-        activeColor: colors.primary,
-        inactiveColor: colors.onSurfaceVariant,
-        border: Border(
-          top: BorderSide(color: colors.outlineVariant, width: 0.5),
+    final barTheme = shell.currentIndex == 2
+        ? VelaTheme.nightFor(ref.watch(velaThemeProvider).style)
+        : Theme.of(context);
+    final colors = barTheme.colorScheme;
+    final dark = colors.brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        body: shell,
+        bottomNavigationBar: Theme(
+          data: barTheme,
+          child: CupertinoTabBar(
+            currentIndex: shell.currentIndex,
+            onTap: (index) => shell.goBranch(
+              index,
+              initialLocation: index == shell.currentIndex,
+            ),
+            backgroundColor: colors.surface,
+            activeColor: colors.primary,
+            inactiveColor: colors.onSurfaceVariant,
+            border: Border(
+              top: BorderSide(color: colors.outlineVariant, width: 0.5),
+            ),
+            items: [
+              for (final (kind, label) in [
+                (VelaIconKind.journal, l10n.tabPast),
+                (VelaIconKind.quill, l10n.tabToday),
+                (VelaIconKind.compass, l10n.tabTomorrow),
+              ])
+                BottomNavigationBarItem(
+                  icon: VelaThemeIcon(kind: kind, active: false),
+                  activeIcon: VelaThemeIcon(kind: kind, active: true),
+                  label: label,
+                ),
+            ],
+          ),
         ),
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(CupertinoIcons.book),
-            activeIcon: const Icon(CupertinoIcons.book_fill),
-            label: l10n.tabPast,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(CupertinoIcons.sun_max),
-            activeIcon: const Icon(CupertinoIcons.sun_max_fill),
-            label: l10n.tabToday,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(CupertinoIcons.moon_stars),
-            activeIcon: const Icon(CupertinoIcons.moon_stars_fill),
-            label: l10n.tabTomorrow,
-          ),
-        ],
       ),
     );
   }

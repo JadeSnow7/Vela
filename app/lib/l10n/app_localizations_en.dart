@@ -518,18 +518,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'You’ve used your three free readings. Journaling, drawing cards and basic meanings stay free.';
 
   @override
-  String get monthlyOffer => 'Monthly subscription · Recommended';
+  String get monthlyOffer => 'Vela Pro monthly';
 
   @override
   String get monthlyDetail =>
-      'Unlimited readings and follow-ups, with no ads. Price to be confirmed.';
+      'Unlock deep readings and follow-ups during your subscription.';
 
   @override
   String get packOffer => 'Reading packs';
 
   @override
-  String get packDetail =>
-      '5, 15 or 40 readings. Credits never expire. Prices to be confirmed.';
+  String get packDetail => 'One-time purchases. Reading credits never expire.';
 
   @override
   String get rewardOffer => 'Exchange a short ad for a reading';
@@ -968,4 +967,196 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get disclaimerBody =>
       'Vela is a reflection journal. AI suggestions and card interpretations can be inaccurate. They cannot predict outcomes or provide professional medical, financial or legal advice. You decide whether to act on a suggestion. Vela cannot monitor your safety or dispatch help. If you may be in immediate danger, contact local emergency services or someone nearby who can stay with you.';
+
+  @override
+  String get themeSection => 'Appearance & theme';
+
+  @override
+  String get themeStyleLabel => 'Visual theme';
+
+  @override
+  String get themeStyleCeladon => 'Celadon Paper';
+
+  @override
+  String get themeStylePineInk => 'Pine Ink';
+
+  @override
+  String get themeStyleMoonlight => 'Moonlight Manuscript';
+
+  @override
+  String get themeStyleGarden => 'Wish Garden';
+
+  @override
+  String get themeStyleLunarAir => 'Lunar Lens Air';
+
+  @override
+  String get moonRhythmHeading => 'My rhythm';
+
+  @override
+  String get todayInsightTitle => 'Today\'s insight';
+
+  @override
+  String get todayInsightSubtitle => 'Draw a card for clarity today';
+
+  @override
+  String moonRhythmPosition(int phase) {
+    return 'Phase $phase of 7';
+  }
+
+  @override
+  String get themeStyleStarry => 'Starry Archive';
+
+  @override
+  String get themeModeLabel => 'Appearance';
+
+  @override
+  String get themeModeSystem => 'System';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get guestAccount => 'Guest account';
+
+  @override
+  String get appleSignIn => 'Continue with Apple';
+
+  @override
+  String get googleSignIn => 'Continue with Google';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get switchAccount => 'Switch account';
+
+  @override
+  String get switchNotice =>
+      'This sign-in belongs to another Vela account. Switch to see its records? Your current records will stay separate. Guest records may become inaccessible.';
+
+  @override
+  String get authFailed =>
+      'Couldn’t finish. Check your connection and account settings, then retry.';
+
+  @override
+  String get hydrationNotice => 'Finish syncing to open your records.';
+
+  @override
+  String get billingBenefit =>
+      'Choose how to unlock readings with your journal.';
+
+  @override
+  String get storeUnavailable => 'The store is unavailable. Try again later.';
+
+  @override
+  String subscribePrice(String price) {
+    return 'Subscribe · $price/month';
+  }
+
+  @override
+  String buyReadings(String price, int count) {
+    return '$count readings · $price';
+  }
+
+  @override
+  String get renewalNotice =>
+      'Billed monthly. Renews automatically until cancelled. Cancel anytime in your Apple Account settings.';
+
+  @override
+  String get trialPrice => 'Free trial';
+
+  @override
+  String introOffer(String price, String period, int cycles) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cycles,
+      locale: localeName,
+      other: '$cycles periods',
+      one: 'one period',
+    );
+    return 'If eligible: $price per $period, for $_temp0. The monthly price follows.';
+  }
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get termsOfUse => 'Terms of use';
+
+  @override
+  String get purchaseAwaitingApproval =>
+      'Your purchase is awaiting App Store approval.';
+
+  @override
+  String get restoredNotice => 'Your subscription is available.';
+
+  @override
+  String get purchaseNotice => 'Your readings are ready.';
+
+  @override
+  String get pendingNotice =>
+      'The store confirmed your purchase. Your access is syncing.';
+
+  @override
+  String get noRestoreNotice => 'No active subscription to restore.';
+
+  @override
+  String get transactionFailed =>
+      'Couldn’t confirm with the store. Check your purchase history before retrying.';
+
+  @override
+  String get linkFailed => 'Couldn’t open the link. Try again later.';
+
+  @override
+  String get purchaseDisclaimer =>
+      'AI readings support reflection. You decide how to act.';
+
+  @override
+  String storeDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeYears(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
 }

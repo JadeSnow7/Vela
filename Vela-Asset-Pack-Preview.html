@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vela PNG 素材包验收画板</title>
+<style>
+  :root {
+    --paper: #F4F0E8;
+    --paper-ink: #232824;
+    --jade: #334D42;
+    --night-paper: #1A1C19;
+    --space: #0C0E14;
+    --space-card: #141821;
+    --gold: #D6BC8B;
+    --silver: #E6E4DC;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    background: #E9E4DA;
+    color: var(--paper-ink);
+  }
+  header {
+    max-width: 1200px;
+    margin: 0 auto 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  h1 {
+    font-family: Baskerville, Georgia, serif;
+    font-size: 30px;
+    margin: 0 0 6px;
+    font-weight: 500;
+  }
+  .subtitle { color: #55605A; font-size: 14px; margin: 0; }
+  section {
+    max-width: 1200px;
+    margin: 0 auto 28px;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+  .panel-paper { background: var(--paper); color: var(--paper-ink); border: 1px solid #CACABF; }
+  .panel-space { background: var(--space); color: var(--silver); border: 1px solid #262B35; }
+  h2 { font-size: 18px; margin: 0 0 16px; font-weight: 600; letter-spacing: 0.02em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; }
+  .grid-wide { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 1px dashed rgba(120,120,110,0.28);
+  }
+  .card span { font-size: 11px; opacity: 0.78; word-break: break-all; text-align: center; }
+  .icon-img { width: 28px; height: 28px; object-fit: contain; }
+  .btn-img { width: 100%; max-width: 300px; height: auto; display: block; }
+  .bg-img { width: 100%; max-height: 240px; object-fit: contain; border-radius: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Vela PNG Asset Pack · 素材包验收画板</h1>
+      <p class="subtitle">目录：<code>app/assets/</code> · 全套含 <code>1x / 2.0x / 3.0x</code> 多倍率透明 PNG，直接读取 <code>3.0x</code> 高清图渲染</p>
+    </div>
+  </header>
+
+  <section class="panel-paper">
+    <h2>1. 纸面图标与月相（温润纸 #F4F0E8 底色验收）</h2>
+    <div class="grid" id="icons-light"></div>
+    <div class="row" style="margin-top:16px" id="moons-light"></div>
+  </section>
+
+  <section class="panel-space">
+    <h2>2. 深空图标与月相（深空墨 #0C0E14 底色验收）</h2>
+    <div class="grid" id="icons-night"></div>
+    <div class="row" style="margin-top:16px" id="moons-night"></div>
+  </section>
+
+  <section class="panel-paper">
+    <h2>3. 按钮、胶囊标签与语音光球（52pt / r=12 规范）</h2>
+    <div class="grid-wide">
+      <div class="card"><img class="btn-img" src="app/assets/buttons/3.0x/btn_primary_paper.png" /><span>btn_primary_paper</span></div>
+      <div class="card"><img class="btn-img" src="app/assets/buttons/3.0x/btn_primary_paper_pressed.png" /><span>btn_primary_paper_pressed</span></div>
+      <div class="card"><img class="btn-img" src="app/assets/buttons/3.0x/btn_secondary_paper.png" /><span>btn_secondary_paper</span></div>
+      <div class="card"><img style="height:36px" src="app/assets/buttons/3.0x/pill_tag_paper_default.png" /><span>pill_tag_paper_default</span></div>
+      <div class="card"><img style="height:36px" src="app/assets/buttons/3.0x/pill_tag_paper_selected.png" /><span>pill_tag_paper_selected</span></div>
+      <div class="card"><div class="row"><img style="width:76px" src="app/assets/buttons/3.0x/btn_voice_orb_idle.png" /><img style="width:76px" src="app/assets/buttons/3.0x/btn_voice_orb_active.png" /></div><span>btn_voice_orb (idle / active)</span></div>
+    </div>
+  </section>
+
+  <section class="panel-space">
+    <h2>4. 深空抽牌按钮、牌背与背景氛围</h2>
+    <div class="grid-wide">
+      <div class="card"><img class="btn-img" src="app/assets/buttons/3.0x/btn_primary_night.png" /><span>btn_primary_night</span></div>
+      <div class="card"><img class="btn-img" src="app/assets/buttons/3.0x/btn_primary_night_pressed.png" /><span>btn_primary_night_pressed</span></div>
+      <div class="card"><img class="btn-img" src="app/assets/buttons/3.0x/btn_secondary_night.png" /><span>btn_secondary_night</span></div>
+      <div class="card"><img style="height:30px" src="app/assets/buttons/3.0x/pill_tag_night_accent.png" /><span>pill_tag_night_accent</span></div>
+      <div class="card"><img class="bg-img" src="app/assets/backgrounds/3.0x/bg_card_tarot_back.png" /><span>bg_card_tarot_back (180°对称)</span></div>
+      <div class="card"><img class="bg-img" src="app/assets/backgrounds/3.0x/bg_card_tarot_frame.png" /><span>bg_card_tarot_frame</span></div>
+      <div class="card"><img class="bg-img" src="app/assets/backgrounds/3.0x/bg_tarot_deep_space.png" /><span>bg_tarot_deep_space</span></div>
+      <div class="card"><img class="bg-img" src="app/assets/backgrounds/3.0x/bg_tarot_mountain_mist.png" /><span>bg_tarot_mountain_mist</span></div>
+      <div class="card"><img class="bg-img" src="app/assets/illustrations/tarot_moon_front.png" /><span>tarot_moon_front</span></div>
+    </div>
+  </section>
+
+  <section class="panel-paper">
+    <h2>5. 纸面背景与古典装饰件</h2>
+    <div class="grid-wide">
+      <div class="card"><img class="bg-img" src="app/assets/backgrounds/3.0x/bg_paper_warm.png" /><span>bg_paper_warm</span></div>
+      <div class="card"><img class="bg-img" src="app/assets/backgrounds/3.0x/bg_paper_night.png" /><span>bg_paper_night</span></div>
+      <div class="card"><img class="bg-img" src="app/assets/backgrounds/3.0x/bg_paper_mountain_header.png" /><span>bg_paper_mountain_header</span></div>
+      <div class="card"><img class="bg-img" src="app/assets/backgrounds/3.0x/bg_card_quote_paper.png" /><span>bg_card_quote_paper</span></div>
+      <div class="card"><img style="width:100%" src="app/assets/decorations/3.0x/divider_paper_ornate.png" /><span>divider_paper_ornate</span></div>
+      <div class="card"><img style="width:80px" src="app/assets/decorations/3.0x/corner_floral_paper.png" /><span>corner_floral_paper</span></div>
+      <div class="card"><img style="width:64px" src="app/assets/decorations/3.0x/wax_seal_vermilion.png" /><span>wax_seal_vermilion</span></div>
+      <div class="card" style="background:#0C0E14;color:#E6E4DC"><img style="width:100%" src="app/assets/decorations/3.0x/divider_night_gold.png" /><img style="width:140px" src="app/assets/decorations/3.0x/constellation_accent_gold.png" /><span>divider_night_gold / constellation</span></div>
+    </div>
+  </section>
+
+<script>
+const iconNames = ['journal','quill','compass','profile','bell','settings','starburst','moon','mic','leaf'];
+for (const mode of ['light', 'night']) {
+  const box = document.getElementById('icons-' + mode);
+  for (const name of iconNames) {
+    box.innerHTML += `<div class="card"><img class="icon-img" src="app/assets/icons/3.0x/ic_${name}_${mode}.png" /><span>ic_${name}_${mode}</span></div>`;
+  }
+  const mbox = document.getElementById('moons-' + mode);
+  for (let i = 1; i <= 7; i++) {
+    mbox.innerHTML += `<div class="card" style="padding:8px 10px"><img class="icon-img" src="app/assets/icons/moon_phases/3.0x/moon_phase_${i}_${mode}.png" /><span>phase_${i}</span></div>`;
+  }
+}
+</script>
+</body>
+</html>

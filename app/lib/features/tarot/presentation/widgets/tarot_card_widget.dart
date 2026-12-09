@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/vela_assets.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/tarot_reading.dart';
 
@@ -81,12 +82,35 @@ class _TarotCardWidgetState extends State<TarotCardWidget>
                   borderRadius: BorderRadius.circular(9),
                   child: Transform.rotate(
                     angle: front && c.reversed ? math.pi * t : 0,
-                    child: CustomPaint(
-                      painter: TarotPainter(
-                        front ? c.card.id : null,
-                        Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
+                    child: front
+                        ? Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (c.card.id == 'moon')
+                                Image.asset(
+                                  VelaAssets.tarotMoonFront,
+                                  fit: BoxFit.cover,
+                                  excludeFromSemantics: true,
+                                )
+                              else
+                                CustomPaint(
+                                  painter: TarotPainter(
+                                    c.card.id,
+                                    Theme.of(context).colorScheme.primary,
+                                  ),
+                                ),
+                              Image.asset(
+                                VelaAssets.bgCardTarotFrame,
+                                fit: BoxFit.fill,
+                                excludeFromSemantics: true,
+                              ),
+                            ],
+                          )
+                        : Image.asset(
+                            VelaAssets.bgCardTarotBack,
+                            fit: BoxFit.cover,
+                            excludeFromSemantics: true,
+                          ),
                   ),
                 ),
               );
@@ -146,6 +170,15 @@ class TarotPainter extends CustomPainter {
       }
       canvas.drawCircle(Offset.zero, 2.5, Paint()..color = brass);
       canvas.translate(-100, -150);
+      for (final inset in [7.0, 12.0]) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            area.deflate(inset),
+            const Radius.circular(7),
+          ),
+          _line(inset == 7 ? 0.65 : 0.28),
+        );
+      }
     } else {
       canvas.drawRect(
         area,
@@ -158,19 +191,13 @@ class TarotPainter extends CustomPainter {
       );
       for (var i = 0; i < 30; i++) {
         canvas.drawCircle(
-          Offset((17 + i * 41) % 184 + 8.0, (i * 37) % 156 + 16.0),
+          Offset((17 + i * 41) % 160 + 20.0, (i * 37) % 156 + 16.0),
           i % 5 == 0 ? 1.1 : .6,
           Paint()..color = brass.withValues(alpha: .65),
         );
       }
       _landscape(canvas);
       _motif(canvas, id!);
-    }
-    for (final inset in [7.0, 12.0]) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(area.deflate(inset), const Radius.circular(7)),
-        _line(inset == 7 ? 0.65 : 0.28),
-      );
     }
     canvas.restore();
   }
@@ -181,16 +208,16 @@ class TarotPainter extends CustomPainter {
     ..style = PaintingStyle.stroke;
   void _landscape(Canvas c) {
     final hill = Path()
-      ..moveTo(0, 222)
+      ..moveTo(19, 222)
       ..lineTo(46, 161)
       ..lineTo(84, 204)
       ..lineTo(102, 196)
       ..lineTo(151, 155)
-      ..lineTo(200, 212)
-      ..lineTo(200, 224)
-      ..close();
-    c.drawPath(hill, Paint()..color = ridge);
+      ..quadraticBezierTo(165, 186, 181, 219);
     c.drawPath(hill, _line(.45));
+    hill.quadraticBezierTo(100, 226, 19, 222);
+    hill.close();
+    c.drawPath(hill, Paint()..color = ridge);
     c.save();
     c.clipPath(hill);
     for (var x = -80; x < 240; x += 5) {

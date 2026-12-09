@@ -16,9 +16,21 @@ Future<SupabaseClient?> initializeVelaSupabase({
   final client = backend.client;
   if (resumeDeletion) return client;
   if (client.auth.currentSession == null) {
-    await client.auth.signInAnonymously();
+    await _retryAuth(client.auth.signInAnonymously);
   } else if (client.auth.currentSession!.isExpired) {
-    await client.auth.refreshSession();
+    await _retryAuth(client.auth.refreshSession);
   }
   return client;
+}
+
+Future<void> _retryAuth(Future<AuthResponse> Function() request) async {
+  for (var attempt = 1; ; attempt++) {
+    try {
+      await request();
+      return;
+    } on AuthRetryableFetchException {
+      if (attempt == 3) rethrow;
+      await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+    }
+  }
 }

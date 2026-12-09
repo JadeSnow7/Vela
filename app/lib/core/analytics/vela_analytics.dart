@@ -46,10 +46,38 @@ class VelaAnalytics {
     'journal_saved',
     {'mood_count': moods, 'used_voice': voice, 'crisis_triggered': crisis},
   );
+  Future<void> todayInsightOpened() => _send('today_insight_opened', {});
   Future<void> tarotDrawn(bool three) =>
       _send('tarot_drawn', {'spread_type': three ? 'three' : 'single'});
   Future<void> paywallViewed(bool followup) =>
       _send('paywall_viewed', {'source': followup ? 'followup' : 'tarot'});
+  Future<void> accountLinked(String provider) {
+    if (!const {'apple', 'google'}.contains(provider)) {
+      throw ArgumentError('Unknown identity provider');
+    }
+    return _send('account_linked', {'provider': provider});
+  }
+
+  Future<void> purchaseCompleted(String productId, bool isSubscription) {
+    if (!const {
+      'vela_pro_monthly',
+      'vela_pack_5',
+      'vela_pack_15',
+      'vela_pack_40',
+    }.contains(productId)) {
+      throw ArgumentError('Unknown store product');
+    }
+    return _send('purchase_completed', {
+      'product_id': productId,
+      'is_subscription': isSubscription,
+    });
+  }
+
+  Future<void> purchaseRestored(bool hasActiveEntitlement) => _send(
+    'purchase_restored',
+    {'has_active_entitlement': hasActiveEntitlement},
+  );
+
   Future<void> deepReadingCompleted(bool three, bool citations) => _send(
     'deep_reading_completed',
     {'spread_type': three ? 'three' : 'single', 'has_citations': citations},

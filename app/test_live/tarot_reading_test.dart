@@ -95,7 +95,7 @@ void main() {
       () => t.widget<FilledButton>(find.byType(FilledButton)).onPressed != null,
     );
     await tap(t, find.text('Read with my journal'));
-    expect(find.text('Monthly subscription · Recommended'), findsOneWidget);
+    expect(find.text('Restore purchases'), findsOneWidget);
     await tap(t, find.text('Back to card meanings'));
     expect(
       t.widget<TarotCardWidget>(find.byType(TarotCardWidget)).revealed,

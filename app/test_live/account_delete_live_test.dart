@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vela/features/account/account_service.dart';
+import 'package:vela/features/journal/data/journal_repository.dart';
 import 'package:vela/features/journal/domain/journal_entry.dart';
 import 'package:vela/features/onboarding/data/profile_repository.dart';
 import 'package:vela/features/tarot/data/tarot_repository.dart';
@@ -51,6 +52,19 @@ void main() {
           'local_date_key': '2026-12-08',
           'content': 'Written on another device',
         });
+        final freshDirectory = isolatedDirectory();
+        final freshPreferences = await openPreferences(freshDirectory);
+        final freshProfile = ProfileRepository(freshPreferences, client);
+        final freshJournal = JournalRepository(freshDirectory, client);
+        expect(freshProfile.load(), isNull);
+        expect(freshJournal.loadAll(), isEmpty);
+        await freshProfile.syncFromCloud();
+        await freshJournal.syncFromCloud();
+        expect(freshProfile.load()!.toJson(), beijingProfile().toJson());
+        expect(
+          freshJournal.loadAll().single.content,
+          'Written on another device',
+        );
         final signedOut = SupabaseClient(url, cfg['ANON_KEY']);
         try {
           await expectLater(

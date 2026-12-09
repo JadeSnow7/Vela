@@ -69,6 +69,23 @@ class UserProfile {
     'createdAtUtc': createdAtUtc.toIso8601String(),
   };
 
+  factory UserProfile.fromDatabaseRow(Map<String, dynamic> row) =>
+      UserProfile.fromJson({
+        'birthYear': row['birth_year'],
+        'birthMonth': row['birth_month'],
+        'birthDay': row['birth_day'],
+        'birthHour': row['birth_hour'],
+        'birthMinute': row['birth_minute'],
+        'birthCityId': row['birth_city_id'],
+        'birthCityZhName': row['birth_city_zh_name'],
+        'birthCityEnName': row['birth_city_en_name'],
+        'birthTimeZoneId': row['birth_time_zone_id'],
+        'birthLongitude': row['birth_longitude'],
+        'realityAnswers': row['reality_answers'],
+        'vision90Days': row['vision_90_days'],
+        'createdAtUtc': row['created_at'],
+      });
+
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
     birthYear: json['birthYear'] as int,
     birthMonth: json['birthMonth'] as int,

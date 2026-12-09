@@ -869,13 +869,13 @@ abstract class AppLocalizations {
   /// No description provided for @monthlyOffer.
   ///
   /// In en, this message translates to:
-  /// **'Monthly subscription · Recommended'**
+  /// **'Vela Pro monthly'**
   String get monthlyOffer;
 
   /// No description provided for @monthlyDetail.
   ///
   /// In en, this message translates to:
-  /// **'Unlimited readings and follow-ups, with no ads. Price to be confirmed.'**
+  /// **'Unlock deep readings and follow-ups during your subscription.'**
   String get monthlyDetail;
 
   /// No description provided for @packOffer.
@@ -887,7 +887,7 @@ abstract class AppLocalizations {
   /// No description provided for @packDetail.
   ///
   /// In en, this message translates to:
-  /// **'5, 15 or 40 readings. Credits never expire. Prices to be confirmed.'**
+  /// **'One-time purchases. Reading credits never expire.'**
   String get packDetail;
 
   /// No description provided for @rewardOffer.
@@ -1201,6 +1201,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vela is a reflection journal. AI suggestions and card interpretations can be inaccurate. They cannot predict outcomes or provide professional medical, financial or legal advice. You decide whether to act on a suggestion. Vela cannot monitor your safety or dispatch help. If you may be in immediate danger, contact local emergency services or someone nearby who can stay with you.'**
   String get disclaimerBody;
+
+  /// No description provided for @themeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & theme'**
+  String get themeSection;
+
+  /// No description provided for @themeStyleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual theme'**
+  String get themeStyleLabel;
+
+  /// No description provided for @themeStyleCeladon.
+  ///
+  /// In en, this message translates to:
+  /// **'Celadon Paper'**
+  String get themeStyleCeladon;
+
+  /// No description provided for @themeStylePineInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Pine Ink'**
+  String get themeStylePineInk;
+
+  /// No description provided for @themeStyleMoonlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonlight Manuscript'**
+  String get themeStyleMoonlight;
+
+  /// No description provided for @themeStyleGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Wish Garden'**
+  String get themeStyleGarden;
+
+  /// No description provided for @themeStyleLunarAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar Lens Air'**
+  String get themeStyleLunarAir;
+
+  /// No description provided for @moonRhythmHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'My rhythm'**
+  String get moonRhythmHeading;
+
+  /// No description provided for @todayInsightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s insight'**
+  String get todayInsightTitle;
+
+  /// No description provided for @todayInsightSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a card for clarity today'**
+  String get todayInsightSubtitle;
+
+  /// No description provided for @moonRhythmPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase {phase} of 7'**
+  String moonRhythmPosition(int phase);
+
+  /// No description provided for @themeStyleStarry.
+  ///
+  /// In en, this message translates to:
+  /// **'Starry Archive'**
+  String get themeStyleStarry;
+
+  /// No description provided for @themeModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get themeModeLabel;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeModeDark;
+
+  /// No description provided for @guestAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest account'**
+  String get guestAccount;
+
+  /// No description provided for @appleSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get appleSignIn;
+
+  /// No description provided for @googleSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get googleSignIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @switchAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account'**
+  String get switchAccount;
+
+  /// No description provided for @switchNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in belongs to another Vela account. Switch to see its records? Your current records will stay separate. Guest records may become inaccessible.'**
+  String get switchNotice;
+
+  /// No description provided for @authFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t finish. Check your connection and account settings, then retry.'**
+  String get authFailed;
+
+  /// No description provided for @hydrationNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish syncing to open your records.'**
+  String get hydrationNotice;
+
+  /// No description provided for @billingBenefit.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how to unlock readings with your journal.'**
+  String get billingBenefit;
+
+  /// No description provided for @storeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The store is unavailable. Try again later.'**
+  String get storeUnavailable;
+
+  /// No description provided for @subscribePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe · {price}/month'**
+  String subscribePrice(String price);
+
+  /// No description provided for @buyReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} readings · {price}'**
+  String buyReadings(String price, int count);
+
+  /// No description provided for @renewalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed monthly. Renews automatically until cancelled. Cancel anytime in your Apple Account settings.'**
+  String get renewalNotice;
+
+  /// No description provided for @trialPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Free trial'**
+  String get trialPrice;
+
+  /// No description provided for @introOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'If eligible: {price} per {period}, for {cycles, plural, one{one period} other{{cycles} periods}}. The monthly price follows.'**
+  String introOffer(String price, String period, int cycles);
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get restorePurchases;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsOfUse;
+
+  /// No description provided for @purchaseAwaitingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase is awaiting App Store approval.'**
+  String get purchaseAwaitingApproval;
+
+  /// No description provided for @restoredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is available.'**
+  String get restoredNotice;
+
+  /// No description provided for @purchaseNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your readings are ready.'**
+  String get purchaseNotice;
+
+  /// No description provided for @pendingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The store confirmed your purchase. Your access is syncing.'**
+  String get pendingNotice;
+
+  /// No description provided for @noRestoreNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'No active subscription to restore.'**
+  String get noRestoreNotice;
+
+  /// No description provided for @transactionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t confirm with the store. Check your purchase history before retrying.'**
+  String get transactionFailed;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the link. Try again later.'**
+  String get linkFailed;
+
+  /// No description provided for @purchaseDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'AI readings support reflection. You decide how to act.'**
+  String get purchaseDisclaimer;
+
+  /// No description provided for @storeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 day} other{{n} days}}'**
+  String storeDays(int n);
+
+  /// No description provided for @storeWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 week} other{{n} weeks}}'**
+  String storeWeeks(int n);
+
+  /// No description provided for @storeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 month} other{{n} months}}'**
+  String storeMonths(int n);
+
+  /// No description provided for @storeYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 year} other{{n} years}}'**
+  String storeYears(int n);
 }
 
 class _AppLocalizationsDelegate

@@ -69,6 +69,20 @@ class JournalEntry {
     'microActionDone': microActionDone,
   };
 
+  factory JournalEntry.fromDatabaseRow(Map<String, dynamic> row) =>
+      JournalEntry.fromJson({
+        'id': row['id'],
+        'localDateKey': row['local_date_key'],
+        'createdAtUtc': row['created_at'],
+        'updatedAtUtc': row['updated_at'],
+        'content': row['content'],
+        'moods': row['moods'],
+        'crisisTriggered': row['crisis_triggered'],
+        'affirmation': row['affirmation'],
+        'microAction': row['micro_action'],
+        'microActionDone': row['micro_action_done'],
+      });
+
   factory JournalEntry.fromJson(Object? raw) {
     if (raw case {
       'id': String id,
@@ -93,7 +107,7 @@ class JournalEntry {
           !start.isUtc ||
           end == null ||
           !end.isUtc ||
-          (crisis
+          (crisis || affirmation == null && action == null
               ? affirmation != null || action != null || done
               : affirmation is! String ||
                     affirmation.trim().isEmpty ||

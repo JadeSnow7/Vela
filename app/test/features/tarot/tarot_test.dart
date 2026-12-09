@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vela/core/theme/vela_assets.dart';
 import 'package:vela/features/onboarding/data/profile_repository.dart';
 import 'package:vela/features/tarot/data/tarot_repository.dart';
 import 'package:vela/features/tarot/domain/tarot_deck.dart';
@@ -41,6 +42,45 @@ void main() {
         }
       }
     }
+  });
+  test('painted front leaves the frame margins free of gold lines', () async {
+    final recorder = ui.PictureRecorder();
+    const TarotPainter(
+      'wands_1',
+      Color(0xffff0000),
+    ).paint(Canvas(recorder), const Size(200, 300));
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(200, 300);
+    final pixels = (await image.toByteData(
+      format: ui.ImageByteFormat.rawRgba,
+    ))!;
+    var strongestRed = 0;
+    for (var y = 0; y < 300; y++) {
+      for (var x = 0; x < 200; x++) {
+        if (x >= 16 && x < 184 && y >= 14 && y < 286) continue;
+        final offset = (y * 200 + x) * 4;
+        strongestRed = math.max(
+          strongestRed,
+          pixels.getUint8(offset) - pixels.getUint8(offset + 2),
+        );
+      }
+    }
+    expect(strongestRed, 0);
+    image.dispose();
+    picture.dispose();
+  });
+  testWidgets('mountain mist stays at the foot of the draw table', (t) async {
+    await openTable(t);
+    final mist = find.image(const AssetImage(VelaAssets.bgTarotMountainMist));
+    final position = t.widget<Positioned>(
+      find.ancestor(of: mist, matching: find.byType(Positioned)).first,
+    );
+    expect(position.bottom, 0);
+    expect(position.top, isNull);
+    expect(
+      find.ancestor(of: mist, matching: find.byType(ShaderMask)),
+      findsOneWidget,
+    );
   });
   test('rendered card back has 180 degree rotational symmetry', () async {
     final rec = ui.PictureRecorder();
@@ -116,17 +156,21 @@ void main() {
       addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await openTable(t);
       final card = find.byType(TarotCardWidget);
+      final back = find.descendant(
+        of: card,
+        matching: find.image(const AssetImage(VelaAssets.bgCardTarotBack)),
+      );
+      expect(back, findsOneWidget);
       await t.tap(card);
       await t.pump();
-      final painted = t.widget<CustomPaint>(
+      expect(back, findsNothing);
+      expect(
         find.descendant(
           of: card,
-          matching: find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is TarotPainter,
-          ),
+          matching: find.image(const AssetImage(VelaAssets.bgCardTarotFrame)),
         ),
+        findsOneWidget,
       );
-      expect((painted.painter as TarotPainter).id, isNotNull);
       final transforms = t.widgetList<Transform>(
         find.descendant(of: card, matching: find.byType(Transform)),
       );

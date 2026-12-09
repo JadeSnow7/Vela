@@ -47,7 +47,7 @@ class _EntryFeedbackState extends ConsumerState<EntryFeedback> {
             onPressed: () => context.push('/crisis-support'),
             child: Text(l.openSupport),
           ),
-        ] else ...[
+        ] else if (entry.affirmation != null) ...[
           Text(l.affirmationHeading, style: text.labelMedium),
           const SizedBox(height: 8),
           Text(entry.affirmation!, style: text.titleLarge),

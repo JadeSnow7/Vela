@@ -1,3 +1,6 @@
+import '../../account/account_section.dart';
+import '../../account/account_service.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -201,6 +204,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       'drain': l.drainQuestion,
       'change': l.changeQuestion,
     };
+    if (!editing && ref.watch(accountServiceProvider).needsHydration) {
+      return const Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(24),
+            child: AccountSection(authOnly: true),
+          ),
+        ),
+      );
+    }
     return PopScope(
       canPop: step == 0 && !saving,
       onPopInvokedWithResult: (didPop, _) {
@@ -297,6 +310,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 if (!editing) ...[
                   const SizedBox(height: 12),
                   Text(l.aiNote, style: text.labelMedium),
+                  if (ref.watch(accountServiceProvider).client != null)
+                    const AccountSection(authOnly: true),
                 ],
               ],
               if (step == 1) ...[

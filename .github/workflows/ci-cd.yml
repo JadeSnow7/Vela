@@ -1,0 +1,303 @@
+name: Vela CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_supabase:
+        description: Deploy Supabase
+        type: boolean
+        default: false
+      deploy_ios:
+        description: Upload iOS build to TestFlight
+        type: boolean
+        default: false
+      build_number:
+        description: Optional TestFlight build number
+        type: string
+        default: ''
+
+permissions: { contents: read }
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      run_flutter_ci: ${{ steps.paths.outputs.run_flutter_ci }}
+      run_supabase_ci: ${{ steps.paths.outputs.run_supabase_ci }}
+      deploy_supabase: ${{ steps.paths.outputs.deploy_supabase }}
+      deploy_ios: ${{ steps.paths.outputs.deploy_ios }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: paths
+        name: Select checks and deployments
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          REQUEST_IOS: ${{ inputs.deploy_ios }}
+          REQUEST_SUPABASE: ${{ inputs.deploy_supabase }}
+        run: |
+          app=false
+          supabase=false
+          workflow=false
+          ios=false
+          backend=false
+          changed="$RUNNER_TEMP/vela-paths"
+          case "$GITHUB_EVENT_NAME" in
+            pull_request)
+              git diff --no-renames --name-only -z "origin/$GITHUB_BASE_REF...HEAD" > "$changed"
+              workflow=true
+              ;;
+            push)
+              if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
+                app=true
+                supabase=true
+              else
+                git diff --no-renames --name-only -z "$BEFORE_SHA" "$GITHUB_SHA" > "$changed"
+              fi
+              ;;
+            workflow_dispatch)
+              ios=$REQUEST_IOS
+              backend=$REQUEST_SUPABASE
+              ;;
+          esac
+          if [[ -f "$changed" ]]; then
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                app/*) app=true ;;
+                supabase/*) supabase=true ;;
+                .github/workflows/ci-cd.yml) workflow=true ;;
+              esac
+            done < "$changed"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            ios=$app
+            backend=$supabase
+          fi
+          flutter_ci=false
+          supabase_ci=false
+          if [[ $app == true || $workflow == true || $ios == true ]]; then flutter_ci=true; fi
+          if [[ $supabase == true || $workflow == true || $backend == true ]]; then supabase_ci=true; fi
+          {
+            echo "run_flutter_ci=$flutter_ci"
+            echo "run_supabase_ci=$supabase_ci"
+            echo "deploy_supabase=$backend"
+            echo "deploy_ios=$ios"
+          } >> "$GITHUB_OUTPUT"
+
+  flutter-ci:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.run_flutter_ci == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
+  supabase-ci:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.run_supabase_ci == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno test --node-modules-dir=none --allow-net=127.0.0.1 'supabase/functions/**/*_test.ts'
+
+  deploy-supabase:
+    needs: [detect-changes, supabase-ci]
+    if: always() && needs.detect-changes.outputs.deploy_supabase == 'true' && (needs.supabase-ci.result == 'success' || needs.supabase-ci.result == 'skipped')
+    runs-on: ubuntu-latest
+    concurrency: { group: deploy-supabase, cancel-in-progress: false }
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - name: Validate Supabase credentials
+        run: |
+          missing=0
+          for key in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD; do
+            if [[ -z "${!key}" ]]; then echo "::error::Missing secret $key"; missing=1; fi
+          done
+          exit "$missing"
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Apply migrations and deploy functions
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          supabase db push
+          for directory in supabase/functions/*/; do
+            fn=$(basename "$directory")
+            [[ "$fn" != _shared ]] || continue
+            supabase functions deploy "$fn" --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
+          done
+
+  deploy-ios-testflight:
+    needs: [detect-changes, flutter-ci]
+    if: always() && needs.detect-changes.outputs.deploy_ios == 'true' && (needs.flutter-ci.result == 'success' || needs.flutter-ci.result == 'skipped')
+    runs-on: macos-latest
+    concurrency: { group: deploy-ios-testflight, cancel-in-progress: false }
+    steps:
+      - name: Validate secrets and prepare build inputs
+        env:
+          BUILD_OVERRIDE: ${{ inputs.build_number }}
+          APPLE_DIST_CERT_P12_BASE64: ${{ secrets.APPLE_DIST_CERT_P12_BASE64 }}
+          APPLE_DIST_CERT_PASSWORD: ${{ secrets.APPLE_DIST_CERT_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          REVENUECAT_APPLE_API_KEY: ${{ secrets.REVENUECAT_APPLE_API_KEY }}
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          PRIVACY_POLICY_URL: ${{ secrets.PRIVACY_POLICY_URL }}
+          TERMS_OF_USE_URL: ${{ secrets.TERMS_OF_USE_URL }}
+        run: |
+          umask 077
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          defines = ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GOOGLE_IOS_CLIENT_ID",
+                     "GOOGLE_WEB_CLIENT_ID", "REVENUECAT_APPLE_API_KEY")
+          optional = ("POSTHOG_API_KEY", "POSTHOG_HOST", "PRIVACY_POLICY_URL", "TERMS_OF_USE_URL")
+          signing = ("APPLE_DIST_CERT_P12_BASE64", "APPLE_DIST_CERT_PASSWORD",
+                     "APPLE_PROVISIONING_PROFILE_BASE64", "ASC_KEY_ID", "ASC_ISSUER_ID",
+                     "ASC_PRIVATE_KEY_BASE64")
+          missing = [key for key in (*signing, *defines) if not os.environ.get(key)]
+          if missing:
+              raise SystemExit("Missing secrets: " + ", ".join(missing))
+          values = {key: os.environ[key] for key in (*defines, *optional) if os.environ.get(key)}
+          (Path(os.environ["RUNNER_TEMP"]) / "dart-defines.json").write_text(json.dumps(values))
+          PY
+          number=${BUILD_OVERRIDE:-$((GITHUB_RUN_NUMBER + 10))}
+          if [[ ! "$number" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::build_number must be a positive integer"
+            exit 1
+          fi
+          echo "BUILD_NUMBER=$number" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Install signing identity and provisioning profile
+        env:
+          APPLE_DIST_CERT_P12_BASE64: ${{ secrets.APPLE_DIST_CERT_P12_BASE64 }}
+          APPLE_DIST_CERT_PASSWORD: ${{ secrets.APPLE_DIST_CERT_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          umask 077
+          keychain="$RUNNER_TEMP/vela-signing.keychain-db"
+          password=$(openssl rand -hex 32)
+          existing=()
+          while IFS= read -r path; do existing+=("$path"); done < <(
+            security list-keychains -d user | sed -E 's/^[[:space:]]*"//; s/"$//'
+          )
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security list-keychains -d user -s "$keychain" "${existing[@]}"
+          security default-keychain -d user -s "$keychain"
+          printf '%s' "$APPLE_DIST_CERT_P12_BASE64" | tr -d '[:space:]' | base64 -D > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$keychain" -P "$APPLE_DIST_CERT_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security -T /usr/bin/xcodebuild
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain"
+
+          profile="$RUNNER_TEMP/vela.mobileprovision"
+          printf '%s' "$APPLE_PROVISIONING_PROFILE_BASE64" | tr -d '[:space:]' | base64 -D > "$profile"
+          security cms -D -i "$profile" > "$RUNNER_TEMP/profile.plist"
+          field() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/profile.plist"; }
+          uuid=$(field UUID)
+          export PROFILE_NAME TEAM_ID
+          PROFILE_NAME=$(field Name)
+          TEAM_ID=$(field TeamIdentifier:0)
+          echo "PROFILE_UUID=$uuid" >> "$GITHUB_ENV"
+          for dir in "$HOME/Library/MobileDevice" "$HOME/Library/Developer/Xcode/UserData"; do
+            mkdir -p "$dir/Provisioning Profiles"
+            cp "$profile" "$dir/Provisioning Profiles/$uuid.mobileprovision"
+          done
+          cat > app/ios/Flutter/CI.xcconfig <<EOF
+          CODE_SIGN_STYLE = Manual
+          DEVELOPMENT_TEAM = $TEAM_ID
+          CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER = $PROFILE_NAME
+          EOF
+          python3 - <<'PY'
+          import os
+          import plistlib
+          from pathlib import Path
+
+          with (Path(os.environ["RUNNER_TEMP"]) / "ExportOptions.plist").open("wb") as f:
+              plistlib.dump({
+                  "method": "app-store-connect", "destination": "export", "signingStyle": "manual",
+                  "teamID": os.environ["TEAM_ID"], "signingCertificate": "Apple Distribution",
+                  "provisioningProfiles": {"com.huaodong.vela": os.environ["PROFILE_NAME"]},
+                  "manageAppVersionAndBuildNumber": False, "stripSwiftSymbols": True,
+                  "uploadSymbols": True, "testFlightInternalTestingOnly": False,
+              }, f)
+          PY
+      - name: Build signed IPA
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build ipa --release --build-number="$BUILD_NUMBER" \
+            --dart-define-from-file="$RUNNER_TEMP/dart-defines.json" \
+            --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+        run: |
+          umask 077
+          key="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          mkdir -p "$(dirname "$key")"
+          printf '%s' "$ASC_PRIVATE_KEY_BASE64" | tr -d '[:space:]' | base64 -D > "$key"
+          chmod 600 "$key"
+          shopt -s failglob
+          ipa=(app/build/ios/ipa/*.ipa)
+          [[ ${#ipa[@]} -eq 1 ]] || { echo "::error::Expected one exported IPA"; exit 1; }
+          xcrun altool --upload-app -f "${ipa[0]}" --type ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+      - name: Remove signing material and build inputs
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          rm -f "$RUNNER_TEMP"/{dist.p12,vela.mobileprovision,profile.plist,ExportOptions.plist,dart-defines.json} \
+            app/ios/Flutter/CI.xcconfig "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          if [[ -n "${PROFILE_UUID:-}" ]]; then
+            for dir in "$HOME/Library/MobileDevice" "$HOME/Library/Developer/Xcode/UserData"; do
+              rm -f "$dir/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+            done
+          fi
+          keychain="$RUNNER_TEMP/vela-signing.keychain-db"
+          if [[ -f "$keychain" ]]; then security delete-keychain "$keychain"; fi

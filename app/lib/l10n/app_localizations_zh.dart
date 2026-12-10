@@ -881,6 +881,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deletePermanently => '永久删除';
 
   @override
+  String get appleDeleteRequiresIos => '已关联 Apple 登录，请在 iOS 设备上删除账号。';
+
+  @override
   String get accountDeleteFailed => '删除失败，本机记录已保留。请检查网络后重试。';
 
   @override

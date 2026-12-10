@@ -170,6 +170,7 @@
   "deleteConfirmBody": "本机和 Vela 云端账号中的档案、日记、抽牌、追问、周报和行动都将删除，无法恢复。想保留记录，可以先导出。如有订阅，请在商店设置里单独管理。",
   "keepAccount": "保留账号",
   "deletePermanently": "永久删除",
+  "appleDeleteRequiresIos": "已关联 Apple 登录，请在 iOS 设备上删除账号。",
   "accountDeleteFailed": "删除失败，本机记录已保留。请检查网络后重试。",
   "cleanupFailed": "云端账号已删除。请重试以清空本机记录。",
   "exportFailed": "导出失败，请重新导出。",

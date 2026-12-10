@@ -145,6 +145,8 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
       for (final entry in container.allProviders().toList()) {
         container.invalidate(entry.provider);
       }
+    } on AppleDeletionRequiresIos {
+      if (mounted) setState(() => error = l.appleDeleteRequiresIos);
     } catch (e) {
       if (mounted && !authorizationCancelled(e)) {
         setState(

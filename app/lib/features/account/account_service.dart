@@ -26,6 +26,14 @@ final accountServiceProvider = Provider(
   ),
 );
 
+class AppleDeletionRequiresIos implements Exception {}
+
+bool requiresAppleDeletionCode(Set<String> providers, {required bool isIos}) {
+  if (!providers.contains('apple')) return false;
+  if (!isIos) throw AppleDeletionRequiresIos();
+  return true;
+}
+
 class AccountService {
   AccountService(this.prefs, this.directory, [this.client, this.analytics]);
   final VelaAnalytics? analytics;
@@ -122,9 +130,7 @@ class AccountService {
 
   Future<void> signOut() async {
     final auth = client!.auth;
-    if (providers.contains('google') &&
-        googleIosClientId.isNotEmpty &&
-        googleWebClientId.isNotEmpty) {
+    if (providers.contains('google') && isGoogleConfigured) {
       await initializeGoogle();
       await GoogleSignIn.instance.signOut();
     }
@@ -225,7 +231,7 @@ class AccountService {
     final legacy =
         owner == null || prefs.getString('legacyCacheOwner') == owner;
     if (cloud != null && !hasPendingCleanup(prefs)) {
-      final code = providers.contains('apple')
+      final code = requiresAppleDeletionCode(providers, isIos: Platform.isIOS)
           ? (await SignInWithApple.getAppleIDCredential(scopes: []))
                 .authorizationCode
           : null;

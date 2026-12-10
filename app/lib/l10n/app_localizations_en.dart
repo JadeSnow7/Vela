@@ -919,6 +919,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePermanently => 'Delete permanently';
 
   @override
+  String get appleDeleteRequiresIos =>
+      'This account uses Apple sign-in. Delete it on an iOS device.';
+
+  @override
   String get accountDeleteFailed =>
       'Deletion failed. Your local records are still here. Check your connection and try again.';
 

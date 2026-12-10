@@ -1118,6 +1118,12 @@ abstract class AppLocalizations {
   /// **'Delete permanently'**
   String get deletePermanently;
 
+  /// No description provided for @appleDeleteRequiresIos.
+  ///
+  /// In en, this message translates to:
+  /// **'This account uses Apple sign-in. Delete it on an iOS device.'**
+  String get appleDeleteRequiresIos;
+
   /// No description provided for @accountDeleteFailed.
   ///
   /// In en, this message translates to:

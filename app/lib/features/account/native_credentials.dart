@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
@@ -9,14 +10,26 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 const googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
 const googleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
 
+bool hasGoogleClientIds({
+  required bool isIos,
+  required String iosClientId,
+  required String webClientId,
+}) => webClientId.isNotEmpty && (!isIos || iosClientId.isNotEmpty);
+
+bool get isGoogleConfigured => hasGoogleClientIds(
+  isIos: Platform.isIOS,
+  iosClientId: googleIosClientId,
+  webClientId: googleWebClientId,
+);
+
 Future<void>? _googleInitialization;
 Future<void> initializeGoogle() async {
-  if (googleIosClientId.isEmpty || googleWebClientId.isEmpty) {
+  if (!isGoogleConfigured) {
     throw StateError('Missing Google client IDs');
   }
   try {
     await (_googleInitialization ??= GoogleSignIn.instance.initialize(
-      clientId: googleIosClientId,
+      clientId: Platform.isIOS ? googleIosClientId : null,
       serverClientId: googleWebClientId,
     ));
   } catch (_) {
@@ -59,8 +72,11 @@ Future<NativeCredentials> credentialsFor(OAuthProvider provider) async {
   if (token == null || token.isEmpty) {
     throw StateError('Missing Google ID token');
   }
-  final authorization = await account.authorizationClient
-      .authorizationForScopes([]);
+  // Android Credential Manager supplies the ID token directly. An additional
+  // Google Play services authorization request requires at least one scope.
+  final authorization = Platform.isAndroid
+      ? null
+      : await account.authorizationClient.authorizationForScopes([]);
   return (
     idToken: token,
     accessToken: authorization?.accessToken,

@@ -278,6 +278,7 @@
   "deleteConfirmBody": "Your profile, journals, readings, conversations, reports and actions will be erased from this device and your Vela cloud account. You cannot recover them. Export a copy first if you want to keep them. Manage any active subscription separately in your store settings.",
   "keepAccount": "Keep account",
   "deletePermanently": "Delete permanently",
+  "appleDeleteRequiresIos": "This account uses Apple sign-in. Delete it on an iOS device.",
   "accountDeleteFailed": "Deletion failed. Your local records are still here. Check your connection and try again.",
   "cleanupFailed": "Your cloud account was deleted. Retry to finish clearing this device.",
   "exportFailed": "Export failed. Try exporting again.",

@@ -53,7 +53,8 @@ Deno.serve(async (request) => {
     (!Number.isSafeInteger(ms) || ms < 0 || ms > 253402300799999)
   )
     return error(400, "Invalid expiration");
-  const subscription = subscriptions.has(e.product_id);
+  const baseProductId = e.product_id.split(":")[0];
+  const subscription = subscriptions.has(baseProductId);
   const renew = subscription && renewals.has(e.type);
   const clear = subscription && e.type === "EXPIRATION";
   if ((renew || clear) && ms == null) return error(400, "Missing expiration");
@@ -69,7 +70,7 @@ Deno.serve(async (request) => {
         p_product_id: e.product_id,
         p_credits_delta:
           e.type === "NON_RENEWING_PURCHASE"
-            ? (packs.get(e.product_id) ?? 0)
+            ? (packs.get(baseProductId) ?? 0)
             : 0,
         p_subscription_expires_at:
           renew || clear ? new Date(ms).toISOString() : null,

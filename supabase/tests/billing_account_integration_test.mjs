@@ -67,6 +67,33 @@ try {
   );
   await send(subscription("EXPIRATION", expires));
   assert.equal((await entitlements()).subscription_expires_at, null);
+
+  const playProduct = "vela_pro_monthly:monthly-base";
+  const playPurchase = event("INITIAL_PURCHASE", playProduct, {
+    expiration_at_ms: expires,
+  });
+  await send(playPurchase);
+  assert.equal(
+    Date.parse((await entitlements()).subscription_expires_at),
+    expires,
+  );
+  assert.deepEqual(
+    await api(
+      table("billing_webhook_events?select=product_id&event_id=eq." + playPurchase.id),
+      admin,
+    ),
+    [{ product_id: playProduct }],
+  );
+  const renewedUntil = expires + 86400000;
+  await send(event("RENEWAL", playProduct, { expiration_at_ms: renewedUntil }));
+  assert.equal(
+    Date.parse((await entitlements()).subscription_expires_at),
+    renewedUntil,
+  );
+  await send(
+    event("EXPIRATION", playProduct, { expiration_at_ms: renewedUntil }),
+  );
+  assert.equal((await entitlements()).subscription_expires_at, null);
   await api(table("billing_webhook_events"), { ...owner, expected: 403 });
   await post(table("rpc/monthly_user_ai_costs"), {}, owner, 403);
 

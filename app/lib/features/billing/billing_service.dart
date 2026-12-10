@@ -19,6 +19,19 @@ const termsOfUseUrl = String.fromEnvironment(
   defaultValue: appleStandardTerms,
 );
 
+String revenueCatApiKeyFor({
+  required bool isIos,
+  required bool isAndroid,
+  required String appleKey,
+  required String googleKey,
+}) {
+  if (isIos) return appleKey;
+  if (isAndroid) return googleKey;
+  return '';
+}
+
+String baseProductId(String storeProductId) => storeProductId.split(':').first;
+
 enum BillingProduct {
   monthly(r'$rc_monthly', 'vela_pro_monthly'),
   five('vela_pack_5', 'vela_pack_5'),
@@ -45,8 +58,15 @@ final billingOfferingsProvider = FutureProvider(
 class BillingService {
   BillingService(this.ref);
   final Ref ref;
-  static const _key = String.fromEnvironment('REVENUECAT_APPLE_API_KEY');
-  static bool get enabled => Platform.isIOS && _key.isNotEmpty;
+  static const _appleKey = String.fromEnvironment('REVENUECAT_APPLE_API_KEY');
+  static const _googleKey = String.fromEnvironment('REVENUECAT_GOOGLE_API_KEY');
+  static String get _apiKey => revenueCatApiKeyFor(
+    isIos: Platform.isIOS,
+    isAndroid: Platform.isAndroid,
+    appleKey: _appleKey,
+    googleKey: _googleKey,
+  );
+  static bool get enabled => _apiKey.isNotEmpty;
   static Future<void> configure(String? appUserId) async {
     if (!enabled ||
         appUserId == null ||
@@ -55,7 +75,7 @@ class BillingService {
     }
     if (!await Purchases.isConfigured) {
       await Purchases.configure(
-        PurchasesConfiguration(_key)..appUserID = appUserId,
+        PurchasesConfiguration(_apiKey)..appUserID = appUserId,
       );
     } else if (await Purchases.appUserID != appUserId) {
       await syncUser(appUserId);
@@ -94,7 +114,7 @@ class BillingService {
         product: offering.availablePackages.singleWhere(
           (p) =>
               p.identifier == product.packageId &&
-              p.storeProduct.identifier == product.productId,
+              baseProductId(p.storeProduct.identifier) == product.productId,
         ),
     };
   }
@@ -134,7 +154,7 @@ class BillingService {
         await Purchases.purchase(PurchaseParams.package(package));
         unawaited(
           analytics.purchaseCompleted(
-            package.storeProduct.identifier,
+            baseProductId(package.storeProduct.identifier),
             subscription,
           ),
         );
@@ -166,7 +186,7 @@ class BillingService {
         }
       }
     } on Exception {
-      // StoreKit already confirmed. A failed server read must not prompt a second purchase.
+      // The store already confirmed. A failed server read must not prompt a second purchase.
       return BillingResult.pending;
     } finally {
       if (ref.mounted) ref.invalidate(entitlementsProvider);

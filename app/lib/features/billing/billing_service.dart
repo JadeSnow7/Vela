@@ -14,10 +14,16 @@ final billingServiceProvider = Provider(BillingService.new);
 const privacyPolicyUrl = String.fromEnvironment('PRIVACY_POLICY_URL');
 const appleStandardTerms =
     'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-const termsOfUseUrl = String.fromEnvironment(
-  'TERMS_OF_USE_URL',
-  defaultValue: appleStandardTerms,
-);
+const termsOfUseUrl = String.fromEnvironment('TERMS_OF_USE_URL');
+
+String? termsUrlForStore({
+  required bool isAndroid,
+  required String configuredUrl,
+}) {
+  final configured = configuredUrl.trim();
+  final url = configured.isEmpty ? appleStandardTerms : configured;
+  return isAndroid && url == appleStandardTerms ? null : url;
+}
 
 String revenueCatApiKeyFor({
   required bool isIos,

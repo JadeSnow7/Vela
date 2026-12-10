@@ -1382,6 +1382,12 @@ abstract class AppLocalizations {
   /// **'Billed monthly. Renews automatically until cancelled. Cancel anytime in your Apple Account settings.'**
   String get renewalNotice;
 
+  /// No description provided for @renewalNoticeAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed monthly. Renews automatically until cancelled. Cancel anytime in your Google Play subscription settings.'**
+  String get renewalNoticeAndroid;
+
   /// No description provided for @trialPrice.
   ///
   /// In en, this message translates to:
@@ -1417,6 +1423,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your purchase is awaiting App Store approval.'**
   String get purchaseAwaitingApproval;
+
+  /// No description provided for @purchaseAwaitingApprovalAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase is awaiting Google Play approval.'**
+  String get purchaseAwaitingApprovalAndroid;
 
   /// No description provided for @restoredNotice.
   ///

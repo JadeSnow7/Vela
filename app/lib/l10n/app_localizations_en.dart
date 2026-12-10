@@ -1070,6 +1070,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Billed monthly. Renews automatically until cancelled. Cancel anytime in your Apple Account settings.';
 
   @override
+  String get renewalNoticeAndroid =>
+      'Billed monthly. Renews automatically until cancelled. Cancel anytime in your Google Play subscription settings.';
+
+  @override
   String get trialPrice => 'Free trial';
 
   @override
@@ -1095,6 +1099,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get purchaseAwaitingApproval =>
       'Your purchase is awaiting App Store approval.';
+
+  @override
+  String get purchaseAwaitingApprovalAndroid =>
+      'Your purchase is awaiting Google Play approval.';
 
   @override
   String get restoredNotice => 'Your subscription is available.';

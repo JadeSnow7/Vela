@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,8 +25,19 @@ class HomeShell extends ConsumerWidget {
         : Theme.of(context);
     final colors = barTheme.colorScheme;
     final dark = colors.brightness == Brightness.dark;
+    final overlays = dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: Platform.isAndroid
+          ? overlays.copyWith(
+              systemNavigationBarColor: colors.surface,
+              systemNavigationBarIconBrightness: dark
+                  ? Brightness.light
+                  : Brightness.dark,
+              systemNavigationBarContrastEnforced: false,
+            )
+          : overlays,
       child: Scaffold(
         body: shell,
         bottomNavigationBar: Theme(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,16 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/analytics/vela_analytics.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../billing/billing_service.dart';
+
+({String renewal, String awaitingApproval}) storeNotices(
+  AppLocalizations l, {
+  required bool isAndroid,
+}) => (
+  renewal: isAndroid ? l.renewalNoticeAndroid : l.renewalNotice,
+  awaitingApproval: isAndroid
+      ? l.purchaseAwaitingApprovalAndroid
+      : l.purchaseAwaitingApproval,
+);
 
 class UnlockPage extends ConsumerStatefulWidget {
   const UnlockPage({super.key, this.fromFollowup = false});
@@ -46,7 +57,10 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
             package == null ? l.restoredNotice : l.purchaseNotice,
           BillingResult.pending => l.pendingNotice,
           BillingResult.cancelled => null,
-          BillingResult.awaitingApproval => l.purchaseAwaitingApproval,
+          BillingResult.awaitingApproval => storeNotices(
+            l,
+            isAndroid: Platform.isAndroid,
+          ).awaitingApproval,
           BillingResult.nothingToRestore => l.noRestoreNotice,
         },
       );
@@ -90,6 +104,10 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), t = Theme.of(context).textTheme;
     final offerings = ref.watch(billingOfferingsProvider);
+    final termsUrl = termsUrlForStore(
+      isAndroid: Platform.isAndroid,
+      configuredUrl: termsOfUseUrl,
+    );
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -127,7 +145,7 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
                       l.subscribePrice(monthly.storeProduct.priceString),
                     ),
                   ),
-                  Text(l.renewalNotice),
+                  Text(storeNotices(l, isAndroid: Platform.isAndroid).renewal),
                   const SizedBox(height: 24),
                   Text(l.packOffer, style: t.titleLarge),
                   Text(l.packDetail),
@@ -164,12 +182,11 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
                   : openLink(privacyPolicyUrl),
               child: Text(l.privacyPolicy),
             ),
-            TextButton(
-              onPressed: () => openLink(
-                termsOfUseUrl.isEmpty ? appleStandardTerms : termsOfUseUrl,
+            if (termsUrl != null)
+              TextButton(
+                onPressed: () => openLink(termsUrl),
+                child: Text(l.termsOfUse),
               ),
-              child: Text(l.termsOfUse),
-            ),
             Text(l.purchaseDisclaimer, style: t.labelMedium),
             const SizedBox(height: 16),
             OutlinedButton(

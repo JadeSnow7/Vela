@@ -1025,6 +1025,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get renewalNotice => '按月扣费，自动续订。你可随时在 Apple 账户设置中取消。';
 
   @override
+  String get renewalNoticeAndroid => '按月扣费，自动续订。你可随时在 Google Play 订阅设置中取消。';
+
+  @override
   String get trialPrice => '免费试用';
 
   @override
@@ -1043,6 +1046,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get purchaseAwaitingApproval => '购买正在等待 App Store 批准。';
+
+  @override
+  String get purchaseAwaitingApprovalAndroid => '购买正在等待 Google Play 批准。';
 
   @override
   String get restoredNotice => '订阅已恢复。';

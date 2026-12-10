@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:speech_to_text/speech_to_text.dart';
@@ -37,11 +38,13 @@ class SpeechDictationService {
         }
       },
       onError: (error) {
-        _notify?.call(
-          error.errorMsg.contains('permission')
-              ? DictationState.denied
-              : DictationState.unavailable,
-        );
+        _notify?.call(switch (error.errorMsg) {
+          'error_language_not_supported' ||
+          'error_language_unavailable' => DictationState.unsupportedLanguage,
+          final message when message.contains('permission') =>
+            DictationState.denied,
+          _ => DictationState.unavailable,
+        });
         _notify = null;
       },
     );
@@ -53,8 +56,34 @@ class SpeechDictationService {
       }
       return;
     }
-    final languages = await _speech.locales();
+    // On Android 13+ the plugin may never return locales without an on-device
+    // recognizer. The recognition service accepts a language tag directly.
+    final localeId = Platform.isAndroid
+        ? locale.toLanguageTag()
+        : await _supportedLocale(locale);
     if (session != _session) return;
+    if (localeId == null) {
+      onState(DictationState.unsupportedLanguage);
+      return;
+    }
+    await _speech.listen(
+      onResult: (result) {
+        if (session == _session) onWords(result.recognizedWords);
+      },
+      listenOptions: SpeechListenOptions(
+        localeId: localeId,
+        listenMode: ListenMode.dictation,
+        cancelOnError: true,
+      ),
+    );
+    // The plugin can complete listen() without starting an audio session.
+    if (session == _session && !_speech.isListening && _notify != null) {
+      onState(DictationState.unavailable);
+    }
+  }
+
+  Future<String?> _supportedLocale(Locale locale) async {
+    final languages = await _speech.locales();
     final tag = locale.toLanguageTag().toLowerCase();
     String normalized(String id) => id.replaceAll('_', '-').toLowerCase();
     final exact = languages
@@ -69,24 +98,7 @@ class SpeechDictationService {
                   locale.languageCode,
             )
             .firstOrNull;
-    if (match == null) {
-      onState(DictationState.unsupportedLanguage);
-      return;
-    }
-    await _speech.listen(
-      onResult: (result) {
-        if (session == _session) onWords(result.recognizedWords);
-      },
-      listenOptions: SpeechListenOptions(
-        localeId: match.localeId,
-        listenMode: ListenMode.dictation,
-        cancelOnError: true,
-      ),
-    );
-    // The plugin can complete listen() without starting an audio session.
-    if (session == _session && !_speech.isListening && _notify != null) {
-      onState(DictationState.unavailable);
-    }
+    return match?.localeId;
   }
 
   Future<void> stop() => _speech.stop();

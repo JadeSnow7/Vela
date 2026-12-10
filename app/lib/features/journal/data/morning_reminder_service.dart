@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -45,7 +46,7 @@ class MorningReminderService {
   final _notifications = FlutterLocalNotificationsPlugin();
   static const _id = 1;
   static const _key = 'journal.morningReminder';
-  static const _ios = MethodChannel('vela/journal');
+  static const _channel = MethodChannel('vela/journal');
 
   MorningReminderSettings load() {
     final raw = preferences.get(_key);
@@ -65,6 +66,7 @@ class MorningReminderService {
   Future<void> _initialize() async {
     final ready = await _notifications.initialize(
       settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestSoundPermission: false,
@@ -78,13 +80,22 @@ class MorningReminderService {
   Future<void> update(MorningReminderSettings next, AppLocalizations l) async {
     final previous = load();
     if (next.enabled || previous.enabled) {
+      if (next.enabled && !Platform.isIOS && !Platform.isAndroid) {
+        throw NotificationPermissionDenied();
+      }
       await _initialize();
       if (next.enabled) {
-        final granted = await _notifications
-            .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin
-            >()!
-            .requestPermissions(alert: true, sound: true);
+        final granted = Platform.isIOS
+            ? await _notifications
+                  .resolvePlatformSpecificImplementation<
+                    IOSFlutterLocalNotificationsPlugin
+                  >()
+                  ?.requestPermissions(alert: true, sound: true)
+            : await _notifications
+                  .resolvePlatformSpecificImplementation<
+                    AndroidFlutterLocalNotificationsPlugin
+                  >()
+                  ?.requestNotificationsPermission();
         if (granted != true) throw NotificationPermissionDenied();
       }
       await _schedule(next, l);
@@ -108,9 +119,9 @@ class MorningReminderService {
       return;
     }
     ensureTimeZonesInitialized();
-    final zoneId = await _ios.invokeMethod<String>('timeZone');
+    final zoneId = await _channel.invokeMethod<String>('timeZone');
     if (zoneId == null || zoneId.isEmpty) {
-      throw const FormatException('Missing iOS time zone');
+      throw const FormatException('Missing device time zone');
     }
     final zone = tz.getLocation(zoneId);
     final now = tz.TZDateTime.now(zone);
@@ -134,8 +145,14 @@ class MorningReminderService {
       body: l.reminderNoticeBody,
       scheduledDate: target,
       matchDateTimeComponents: DateTimeComponents.time,
-      notificationDetails: const NotificationDetails(
-        iOS: DarwinNotificationDetails(),
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'vela_morning_reminder',
+          l.reminderHeading,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: const DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );

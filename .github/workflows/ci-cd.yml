@@ -15,8 +15,12 @@ on:
         description: Upload iOS build to TestFlight
         type: boolean
         default: false
+      build_android:
+        description: Build signed Android release AAB
+        type: boolean
+        default: false
       build_number:
-        description: Optional TestFlight build number
+        description: Optional positive build number for TestFlight and Android
         type: string
         default: ''
 
@@ -31,9 +35,11 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run_flutter_ci: ${{ steps.paths.outputs.run_flutter_ci }}
+      run_android_ci: ${{ steps.paths.outputs.run_android_ci }}
       run_supabase_ci: ${{ steps.paths.outputs.run_supabase_ci }}
       deploy_supabase: ${{ steps.paths.outputs.deploy_supabase }}
       deploy_ios: ${{ steps.paths.outputs.deploy_ios }}
+      build_android: ${{ steps.paths.outputs.build_android }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,12 +49,14 @@ jobs:
         env:
           BEFORE_SHA: ${{ github.event.before }}
           REQUEST_IOS: ${{ inputs.deploy_ios }}
+          REQUEST_ANDROID: ${{ inputs.build_android }}
           REQUEST_SUPABASE: ${{ inputs.deploy_supabase }}
         run: |
           app=false
           supabase=false
           workflow=false
           ios=false
+          android=false
           backend=false
           changed="$RUNNER_TEMP/vela-paths"
           case "$GITHUB_EVENT_NAME" in
@@ -60,21 +68,24 @@ jobs:
               if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
                 app=true
                 supabase=true
+                git ls-tree -r --name-only -z "$GITHUB_SHA" > "$changed"
               else
                 git diff --no-renames --name-only -z "$BEFORE_SHA" "$GITHUB_SHA" > "$changed"
               fi
               ;;
             workflow_dispatch)
               ios=$REQUEST_IOS
+              android=$REQUEST_ANDROID
               backend=$REQUEST_SUPABASE
               ;;
           esac
+          android_ci=$android
           if [[ -f "$changed" ]]; then
             while IFS= read -r -d '' path; do
               case "$path" in
-                app/*) app=true ;;
+                app/*) app=true; android_ci=true ;;
                 supabase/*) supabase=true ;;
-                .github/workflows/ci-cd.yml) workflow=true ;;
+                .github/workflows/ci-cd.yml) workflow=true; android_ci=true ;;
               esac
             done < "$changed"
           fi
@@ -84,13 +95,15 @@ jobs:
           fi
           flutter_ci=false
           supabase_ci=false
-          if [[ $app == true || $workflow == true || $ios == true ]]; then flutter_ci=true; fi
+          if [[ $app == true || $workflow == true || $ios == true || $android == true ]]; then flutter_ci=true; fi
           if [[ $supabase == true || $workflow == true || $backend == true ]]; then supabase_ci=true; fi
           {
             echo "run_flutter_ci=$flutter_ci"
+            echo "run_android_ci=$android_ci"
             echo "run_supabase_ci=$supabase_ci"
             echo "deploy_supabase=$backend"
             echo "deploy_ios=$ios"
+            echo "build_android=$android"
           } >> "$GITHUB_OUTPUT"
 
   flutter-ci:
@@ -111,6 +124,31 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+
+  android-ci:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.run_android_ci == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || exit "${PIPESTATUS[1]}"
+      - run: flutter pub get
+      - run: flutter build appbundle --release
+      - run: unzip -tq build/app/outputs/bundle/release/app-release.aab
 
   supabase-ci:
     needs: detect-changes
@@ -301,3 +339,106 @@ jobs:
           fi
           keychain="$RUNNER_TEMP/vela-signing.keychain-db"
           if [[ -f "$keychain" ]]; then security delete-keychain "$keychain"; fi
+
+  build-android-release:
+    needs: [detect-changes, flutter-ci]
+    if: always() && needs.detect-changes.outputs.build_android == 'true' && (needs.flutter-ci.result == 'success' || needs.flutter-ci.result == 'skipped')
+    runs-on: ubuntu-latest
+    concurrency: { group: build-android-release, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || exit "${PIPESTATUS[1]}"
+      - name: Validate secrets and prepare signing material
+        env:
+          BUILD_OVERRIDE: ${{ inputs.build_number }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          REVENUECAT_GOOGLE_API_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          PRIVACY_POLICY_URL: ${{ secrets.PRIVACY_POLICY_URL }}
+          TERMS_OF_USE_URL: ${{ secrets.TERMS_OF_USE_URL }}
+        run: |
+          umask 077
+          number=${BUILD_OVERRIDE:-$((GITHUB_RUN_NUMBER + 10))}
+          if [[ ! "$number" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::build_number must be a positive integer"
+            exit 1
+          fi
+          echo "BUILD_NUMBER=$number" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import json
+          import os
+          import struct
+          from pathlib import Path
+
+          signing = ("ANDROID_KEYSTORE_BASE64", "ANDROID_KEYSTORE_PASSWORD",
+                     "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")
+          defines = ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GOOGLE_WEB_CLIENT_ID", "REVENUECAT_GOOGLE_API_KEY")
+          optional = ("POSTHOG_API_KEY", "POSTHOG_HOST", "PRIVACY_POLICY_URL", "TERMS_OF_USE_URL")
+          missing = [key for key in (*signing, *defines) if not os.environ.get(key)]
+          if missing:
+              raise SystemExit("Missing secrets: " + ", ".join(missing))
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          values = {key: os.environ[key] for key in (*defines, *optional) if os.environ.get(key)}
+          (temp / "dart-defines.json").write_text(json.dumps(values))
+
+          # Java Properties.load(InputStream) accepts each UTF-16 unit as a Unicode escape.
+          def property_value(value):
+              return "".join(f"\\u{unit:04x}" for unit, in struct.iter_unpack(">H", value.encode("utf-16be")))
+
+          properties = {
+              "storeFile": str(temp / "upload-keystore.jks"),
+              "storePassword": os.environ["ANDROID_KEYSTORE_PASSWORD"],
+              "keyAlias": os.environ["ANDROID_KEY_ALIAS"],
+              "keyPassword": os.environ["ANDROID_KEY_PASSWORD"],
+          }
+          Path("app/android/key.properties").write_text(
+              "".join(f"{key}={property_value(value)}\n" for key, value in properties.items()), encoding="ascii"
+          )
+          PY
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+      - name: Build signed Android App Bundle
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build appbundle --release --build-number="$BUILD_NUMBER" \
+            --dart-define-from-file="$RUNNER_TEMP/dart-defines.json"
+      - name: Verify bundle integrity and upload signature
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          bundle=app/build/app/outputs/bundle/release/app-release.aab
+          unzip -tq "$bundle"
+          # jarsigner can exit zero for a completely unsigned bundle.
+          jarsigner -J-Duser.language=en -J-Duser.country=US -verify -strict \
+            -keystore "$RUNNER_TEMP/upload-keystore.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            "$bundle" "$ANDROID_KEY_ALIAS" | tee "$RUNNER_TEMP/aab-verification.log"
+          grep -Fxq 'jar verified.' "$RUNNER_TEMP/aab-verification.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vela-android-release-aab-${{ env.BUILD_NUMBER }}
+          path: app/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove Android signing material and build inputs
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/dart-defines.json" app/android/key.properties

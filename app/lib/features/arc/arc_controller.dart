@@ -221,12 +221,14 @@ class ArcController extends Notifier<ArcState> {
         _serverDeadline = e.nextEligibleAt;
         _publish();
       } else if (const {
-        'wrong_step',
-        'arc_closed',
-        'active_arc_exists',
-        'arc_changed',
-        'not_found',
-      }.contains(e.code)) {
+            'wrong_step',
+            'arc_closed',
+            'active_arc_exists',
+            'arc_changed',
+            'not_found',
+            'request_conflict',
+          }.contains(e.code) ||
+          body['step'] == 1) {
         await refresh();
       }
       rethrow;

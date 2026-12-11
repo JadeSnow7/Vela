@@ -64,6 +64,7 @@ Future<void> openJournal(
     region: region,
     journalDirectory: dir,
   );
+  await selectVelaTab(t, locale == "zh" ? "记录" : "Record");
 }
 
 void main() {
@@ -363,7 +364,7 @@ void main() {
             t.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value ==
             true,
       );
-      await tap(t, find.text('Past'));
+      await tap(t, find.text('Review'));
       await tap(t, find.text(entry.content));
       expect(find.byType(SelectableText), findsOneWidget);
       expect(find.text('Hopeful'), findsOneWidget);
@@ -448,7 +449,8 @@ void main() {
       expect(entry.content, content);
       expect(entry.affirmation, isNull);
       expect(entry.microAction, isNull);
-      await tap(t, find.text(l.returnToday));
+      await tap(t, find.text(l.returnHome));
+      await selectVelaTab(t, l.tabRecord);
       await tap(t, find.text(l.viewEntry));
       expect(find.text(content), findsOneWidget);
       await tap(t, find.text(l.openSupport));

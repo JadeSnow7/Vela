@@ -8,6 +8,7 @@ import 'package:vela/features/account/account_service.dart';
 import 'package:vela/features/journal/data/journal_repository.dart';
 import 'package:vela/features/journal/domain/journal_entry.dart';
 import 'package:vela/features/onboarding/data/profile_repository.dart';
+import 'package:vela/features/onboarding/domain/user_profile.dart';
 import 'package:vela/features/tarot/data/tarot_repository.dart';
 import 'package:vela/l10n/app_localizations.dart';
 
@@ -109,9 +110,18 @@ void main() {
           'summary': 'Reviewed my entries',
           'next_week_action': 'Save an export',
         });
+        await freshProfile.save(
+          UserProfile.fromJson({
+            ...freshProfile.load()!.toJson(),
+            'birthHour': null,
+            'birthMinute': null,
+          }),
+        );
         final export = await AccountService(prefs, dir, client).exportData();
         final data = jsonDecode(await export.file.readAsString());
         expect(data['cloud_included'], true);
+        expect(data['profile'], containsPair('birth_hour', null));
+        expect(data['profile'], containsPair('birth_minute', null));
         expect(data['weekly_reports'].single['summary'], 'Reviewed my entries');
         expect(data['followup_threads'].single['id'], thread['id']);
         expect(data['followup_messages'].single['thread_id'], thread['id']);

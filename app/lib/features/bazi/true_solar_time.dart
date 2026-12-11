@@ -15,22 +15,25 @@ void ensureTimeZonesInitialized() {
 
 DateTime localToUtc(BirthInput input) {
   ensureTimeZonesInitialized();
+  final hour = input.hour ?? 12;
+  final minute = input.minute ?? 0;
+  final second = input.hasBirthTime ? input.second : 0;
   final local = tz.TZDateTime(
     tz.getLocation(input.timeZoneId),
     input.year,
     input.month,
     input.day,
-    input.hour,
-    input.minute,
-    input.second,
+    hour,
+    minute,
+    second,
   );
   // 日期溢出或夏令时跳过的钟点会被 TZDateTime 自动进位。
   if (local.year != input.year ||
       local.month != input.month ||
       local.day != input.day ||
-      local.hour != input.hour ||
-      local.minute != input.minute ||
-      local.second != input.second) {
+      local.hour != hour ||
+      local.minute != minute ||
+      local.second != second) {
     throw ArgumentError('出生地不存在输入的日期或时间');
   }
   return local.toUtc().native;

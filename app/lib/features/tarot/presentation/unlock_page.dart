@@ -191,7 +191,7 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: () =>
-                  context.canPop() ? context.pop() : context.go('/tomorrow'),
+                  context.canPop() ? context.pop() : context.go('/explore'),
               child: Text(l.backToCards),
             ),
           ],

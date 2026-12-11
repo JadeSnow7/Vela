@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
+
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,6 +76,16 @@ Future<void> pumpVela(
         ),
       ],
       child: const VelaApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> selectVelaTab(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(CupertinoTabBar),
+      matching: find.text(label),
     ),
   );
   await tester.pumpAndSettle();

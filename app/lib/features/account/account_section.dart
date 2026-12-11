@@ -12,6 +12,13 @@ import 'package:share_plus/share_plus.dart';
 import '../../l10n/app_localizations.dart';
 import 'account_service.dart';
 
+// Navigation, Arc drafts, and file repositories all belong to the signed-in identity.
+void _reloadAccount(ProviderContainer container) {
+  for (final entry in container.allProviders().toList()) {
+    container.invalidate(entry.provider);
+  }
+}
+
 class AccountSection extends ConsumerStatefulWidget {
   const AccountSection({super.key, this.authOnly = false});
   final bool authOnly;
@@ -69,9 +76,7 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
       if (mounted) setState(() => busy = false);
       if (original != service.client?.auth.currentUser?.id ||
           recovering && !service.needsHydration) {
-        for (final entry in container.allProviders().toList()) {
-          container.invalidate(entry.provider);
-        }
+        _reloadAccount(container);
       }
     }
   }
@@ -141,10 +146,7 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     });
     try {
       await service.deleteAccount();
-      // Rebuild navigation and all user-scoped caches from the empty local store.
-      for (final entry in container.allProviders().toList()) {
-        container.invalidate(entry.provider);
-      }
+      _reloadAccount(container);
     } on AppleDeletionRequiresIos {
       if (mounted) setState(() => error = l.appleDeleteRequiresIos);
     } catch (e) {

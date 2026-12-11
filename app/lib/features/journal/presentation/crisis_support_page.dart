@@ -71,8 +71,8 @@ class CrisisSupportPage extends StatelessWidget {
               ),
             const SizedBox(height: 24),
             FilledButton(
-              onPressed: () => context.go('/today'),
-              child: Text(l.returnToday),
+              onPressed: () => context.go('/home'),
+              child: Text(l.returnHome),
             ),
           ],
         ),

@@ -27,6 +27,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   int step = 0;
   DateTime? date;
   TimeOfDay? time;
+  bool unknownTime = false;
   BirthCity? city;
   late final Map<String, TextEditingController> answers;
   late final TextEditingController vision;
@@ -41,7 +42,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final p = widget.initialProfile;
     if (p != null) {
       date = DateTime.utc(p.birthYear, p.birthMonth, p.birthDay);
-      time = TimeOfDay(hour: p.birthHour, minute: p.birthMinute);
+      unknownTime = !p.hasBirthTime;
+      if (p.hasBirthTime) {
+        time = TimeOfDay(hour: p.birthHour!, minute: p.birthMinute!);
+      }
       city = birthCities.firstWhere((city) => city.id == p.birthCityId);
     }
     answers = {
@@ -144,8 +148,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     birthYear: date!.year,
     birthMonth: date!.month,
     birthDay: date!.day,
-    birthHour: time!.hour,
-    birthMinute: time!.minute,
+    birthHour: time?.hour,
+    birthMinute: time?.minute,
     birthCityId: city!.id,
     birthCityZhName: city!.zhName,
     birthCityEnName: city!.enName,
@@ -189,7 +193,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       }
       return;
     }
-    if (mounted) context.go('/today');
+    if (mounted) context.go('/home');
   }
 
   @override
@@ -271,11 +275,12 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                               .format(date!),
                     () => pickDateOrTime(true),
                   ),
-                  (
-                    l.chooseTime,
-                    time?.format(context),
-                    () => pickDateOrTime(false),
-                  ),
+                  if (!unknownTime)
+                    (
+                      l.chooseTime,
+                      time?.format(context),
+                      () => pickDateOrTime(false),
+                    ),
                   (
                     l.chooseCity,
                     locale.languageCode == 'zh' ? city?.zhName : city?.enName,
@@ -293,6 +298,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   ),
                   const Divider(height: 1),
                 ],
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.unknownBirthTime),
+                  value: unknownTime,
+                  onChanged: (value) => setState(() {
+                    unknownTime = value!;
+                    time = null;
+                    invalidTime = false;
+                  }),
+                ),
                 if (invalidTime)
                   Text(
                     l.invalidBirthTime,
@@ -302,7 +317,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   ),
                 const SizedBox(height: 32),
                 FilledButton(
-                  onPressed: date != null && time != null && city != null
+                  onPressed:
+                      date != null &&
+                          (unknownTime || time != null) &&
+                          city != null
                       ? confirmBirth
                       : null,
                   child: Text(l.nextStep),
@@ -364,7 +382,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 if (saveFailed) Text(l.saveError),
                 FilledButton(
                   onPressed: saving ? null : finish,
-                  child: Text(editing ? l.saveProfile : l.startJournal),
+                  child: Text(editing ? l.saveProfile : l.enterHome),
                 ),
               ],
             ],

@@ -20,7 +20,7 @@ class HomeShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final barTheme = shell.currentIndex == 2
+    final barTheme = shell.currentIndex == 3
         ? VelaTheme.nightFor(ref.watch(velaThemeProvider).style)
         : Theme.of(context);
     final colors = barTheme.colorScheme;
@@ -56,9 +56,10 @@ class HomeShell extends ConsumerWidget {
             ),
             items: [
               for (final (kind, label) in [
-                (VelaIconKind.journal, l10n.tabPast),
-                (VelaIconKind.quill, l10n.tabToday),
-                (VelaIconKind.compass, l10n.tabTomorrow),
+                (VelaIconKind.home, l10n.tabHome),
+                (VelaIconKind.quill, l10n.tabRecord),
+                (VelaIconKind.journal, l10n.tabReview),
+                (VelaIconKind.compass, l10n.tabExplore),
               ])
                 BottomNavigationBarItem(
                   icon: VelaThemeIcon(kind: kind, active: false),

@@ -106,7 +106,7 @@ class _ComposerState extends ConsumerState<JournalComposerPage> {
             locale: Localizations.localeOf(context),
           );
       if (mounted) {
-        context.go(entry.crisisTriggered ? '/crisis-support' : '/today');
+        context.go(entry.crisisTriggered ? '/crisis-support' : '/journal');
       }
     } catch (error) {
       if (mounted) {
@@ -149,7 +149,7 @@ class _ComposerState extends ConsumerState<JournalComposerPage> {
               alignment: Alignment.centerLeft,
               child: BackButton(
                 onPressed: () =>
-                    context.canPop() ? context.pop() : context.go('/today'),
+                    context.canPop() ? context.pop() : context.go('/journal'),
               ),
             ),
             Text(

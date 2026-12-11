@@ -47,15 +47,29 @@ void main() {
       host: host,
       distinctId: () async => 'installation',
     );
-    await analytics.onboardingCompleted();
+    await analytics.onboardingCompleted(
+      birthTimeKnown: false,
+      hasSelfContext: true,
+    );
     await analytics.journalSaved(2, true, false);
-    await analytics.todayInsightOpened();
+    await analytics.arcCreated(true);
+    await analytics.arcTouchpointOpened(2, 1);
+    await analytics.arcTouchpointCompleted(2, 1, 2, false);
+    await analytics.arcClosed('completed', 4, 'clearer');
+    expect(
+      () => analytics.arcClosed('private text', 4, null),
+      throwsArgumentError,
+    );
+    expect(
+      () => analytics.arcClosed('completed', 4, 'private note'),
+      throwsArgumentError,
+    );
     await analytics.tarotDrawn(false);
     await analytics.paywallViewed(true);
     await analytics.deepReadingCompleted(true, true);
     await analytics.followupSent(true, 2);
     await analytics.weeklyReportViewed(2, true);
-    await analytics.tomorrowActionAdded('manual');
+    await analytics.tomorrowActionAdded('arc_step');
     await analytics.accountLinked('apple');
     await analytics.purchaseCompleted('vela_pack_15', false);
     await analytics.purchaseRestored(true);
@@ -71,19 +85,34 @@ void main() {
         'is_subscription': false,
       },
       'purchase_restored': {'has_active_entitlement': true},
-      'onboarding_completed': <String, dynamic>{},
+      'onboarding_completed': {
+        'birth_time_known': false,
+        'has_self_context': true,
+      },
       'journal_saved': {
         'mood_count': 2,
         'used_voice': true,
         'crisis_triggered': false,
       },
-      'today_insight_opened': <String, dynamic>{},
+      'arc_created': {'has_self_context': true},
+      'arc_touchpoint_opened': {'step': 2, 'days_since_prev': 1},
+      'arc_touchpoint_completed': {
+        'step': 2,
+        'days_since_prev': 1,
+        'citation_count': 2,
+        'limited_context': false,
+      },
+      'arc_closed': {
+        'outcome': 'completed',
+        'final_step': 4,
+        'feedback_tag': 'clearer',
+      },
       'tarot_drawn': {'spread_type': 'single'},
       'paywall_viewed': {'source': 'followup'},
       'deep_reading_completed': {'spread_type': 'three', 'has_citations': true},
       'followup_sent': {'target_type': 'journal', 'turn_number': 2},
       'weekly_report_viewed': {'journal_days': 2, 'limited_material': true},
-      'tomorrow_action_added': {'source_type': 'manual'},
+      'tomorrow_action_added': {'source_type': 'arc_step'},
     });
     expect(
       () => analytics.tomorrowActionAdded('private note'),
@@ -93,7 +122,7 @@ void main() {
       apiKey: '',
       host: host,
       distinctId: () async => fail('disabled analytics accessed identity'),
-    ).onboardingCompleted();
+    ).onboardingCompleted(birthTimeKnown: false, hasSelfContext: true);
   });
 
   late Directory dir;
@@ -138,6 +167,8 @@ void main() {
       expect(data['tarot_readings'].single['id'], draw.id);
       expect(data['tomorrow_actions'].single['text'], 'Review my journal');
       for (final table in [
+        'reflection_arcs',
+        'arc_touchpoints',
         'weekly_reports',
         'followup_threads',
         'followup_messages',

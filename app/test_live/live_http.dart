@@ -20,11 +20,11 @@ class _LiveHttpOverrides extends HttpOverrides {
   }
 }
 
-void useLiveHttp() {
+void useLiveHttp({bool entireSuite = false}) {
   final previous = HttpOverrides.current;
   final overrides = _LiveHttpOverrides();
-  setUp(() => HttpOverrides.global = overrides);
-  tearDown(() {
+  (entireSuite ? setUpAll : setUp)(() => HttpOverrides.global = overrides);
+  (entireSuite ? tearDownAll : tearDown)(() {
     try {
       overrides.closeClients();
     } finally {

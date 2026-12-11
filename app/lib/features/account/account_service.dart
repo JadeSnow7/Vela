@@ -10,6 +10,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/analytics/vela_analytics.dart';
 import '../billing/billing_service.dart';
+import '../arc/arc_repository.dart';
+import '../arc/arc_reminder_service.dart';
 import 'native_credentials.dart';
 import '../../core/supabase/vela_supabase.dart';
 import '../journal/data/journal_repository.dart';
@@ -67,10 +69,12 @@ class AccountService {
 
   Future<void> hydrateAccount() async {
     final cloud = client!;
+    await ArcReminderService.cancel();
     // Write the profile last so an interrupted first sync never opens a half-loaded account.
     await JournalRepository(directory, cloud).syncFromCloud();
-    await ProfileRepository(prefs, cloud).syncFromCloud();
+    await ArcRepository(directory, cloud).syncFromCloud();
     await BillingService.syncUser(cloud.auth.currentUser!.id);
+    await ProfileRepository(prefs, cloud).syncFromCloud();
     if (!await prefs.remove('account.switchFrom')) {
       throw StateError('Could not finish account switch');
     }
@@ -129,6 +133,7 @@ class AccountService {
   }
 
   Future<void> signOut() async {
+    await ArcReminderService.cancel();
     final auth = client!.auth;
     if (providers.contains('google') && isGoogleConfigured) {
       await initializeGoogle();
@@ -139,6 +144,7 @@ class AccountService {
       await auth.signOut(scope: SignOutScope.local);
     } finally {
       if (auth.currentUser == null) {
+        await ArcReminderService.cancel();
         final guest = await auth.signInAnonymously();
         if (!await prefs.remove('account.switchFrom')) {
           throw StateError('Could not close account switch');
@@ -162,6 +168,8 @@ class AccountService {
       ).loadAll().map((e) => e.toDatabaseRow(owner)).toList(),
       'tarot_readings': localTarot.cachedReadings(),
       'tomorrow_actions': localTarot.cachedActions(),
+      for (final table in ArcRepository.tables)
+        table: ArcRepository(directory, client).cached(table),
       'followup_threads': [],
       'followup_messages': [],
       'weekly_reports': [],
@@ -193,7 +201,7 @@ class AccountService {
           rows[table] = merged.values.toList();
         }
         if (remoteProfile != null) {
-          profile = remoteProfile.cast<String, Object>();
+          profile = remoteProfile.cast<String, Object?>();
         }
         cloudIncluded = true;
       } on SocketException {
@@ -225,6 +233,7 @@ class AccountService {
   }
 
   Future<void> deleteAccount() async {
+    await ArcReminderService.cancel();
     final cloud = client;
     final pending = prefs.get(pendingCleanup);
     final owner = pending is String ? pending : cloud?.auth.currentUser?.id;
@@ -252,9 +261,12 @@ class AccountService {
     if (cloud?.auth.currentSession != null) {
       await cloud!.auth.signOut(scope: SignOutScope.local);
     }
+    // An in-flight write can finish after sign-out but must never recreate a deleted cache.
+    await ArcRepository.finishPendingWrites(directory, owner);
+    await ArcReminderService.cancel();
     await MorningReminderService(prefs).cancelForDeletion();
     final cacheName = RegExp(
-      r'^(journal_entries|tarot_readings|tomorrow_actions|weekly_reports|followup_threads|followup_messages)(?:\.([0-9a-fA-F-]+))?\.json(\.tmp)?$',
+      r'^(journal_entries|tarot_readings|tomorrow_actions|weekly_reports|followup_threads|followup_messages|reflection_arcs|arc_touchpoints)(?:\.([0-9a-fA-F-]+))?\.json(\.tmp)?$',
     );
     for (final file in directory.listSync()) {
       final match = cacheName.firstMatch(file.uri.pathSegments.last);

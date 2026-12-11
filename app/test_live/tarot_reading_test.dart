@@ -83,7 +83,7 @@ void main() {
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
     await pumpVela(t, prefs, journalDirectory: dir, client: client);
-    await tap(t, find.text('Tomorrow'));
+    await tap(t, find.text('Explore'));
     final entitlement = await t.runAsync(
       () => TarotRepository(dir, client).entitlements(),
     );
@@ -142,7 +142,7 @@ void main() {
       addTearDown(t.view.resetPhysicalSize);
       addTearDown(t.view.resetDevicePixelRatio);
       await pumpVela(t, prefs, journalDirectory: dir, client: client);
-      await tap(t, find.text('Tomorrow'));
+      await tap(t, find.text('Explore'));
       await t.enterText(
         find.byType(TextField).first,
         'How should I trace the saved card back to my original journal in this integration test?',
@@ -188,7 +188,7 @@ void main() {
             .any((c) => c.value == true),
       );
       // Opening Past starts a live weekly overview request. Wait using real IO time.
-      await tap(t, find.text('Past'), settle: false);
+      await tap(t, find.text('Review'), settle: false);
       await waitFor(
         t,
         () =>

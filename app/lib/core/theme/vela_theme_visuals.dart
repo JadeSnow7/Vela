@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'vela_assets.dart';
 import 'vela_theme.dart';
 
-enum VelaIconKind { journal, quill, compass, profile }
+enum VelaIconKind { home, quill, journal, compass, profile }
 
 enum VelaIconStyle { monochrome, brushedGold, watercolor }
 

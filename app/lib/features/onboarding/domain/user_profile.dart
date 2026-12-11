@@ -16,9 +16,13 @@ class UserProfile {
     required this.vision90Days,
     required DateTime createdAtUtc,
   }) : realityAnswers = Map.unmodifiable(realityAnswers),
-       createdAtUtc = createdAtUtc.toUtc();
+       createdAtUtc = createdAtUtc.toUtc() {
+    BirthInput.validateTime(birthHour, birthMinute);
+  }
 
-  final int birthYear, birthMonth, birthDay, birthHour, birthMinute;
+  final int birthYear, birthMonth, birthDay;
+  final int? birthHour, birthMinute;
+  bool get hasBirthTime => birthHour != null && birthMinute != null;
   final String birthCityId, birthCityZhName, birthCityEnName, birthTimeZoneId;
   final double birthLongitude;
   final Map<String, String> realityAnswers;
@@ -37,7 +41,7 @@ class UserProfile {
 
   BaziChart calculateChart() => BaziCalculator.calculate(toBirthInput());
 
-  Map<String, Object> toDatabaseRow() => {
+  Map<String, Object?> toDatabaseRow() => {
     'birth_year': birthYear,
     'birth_month': birthMonth,
     'birth_day': birthDay,
@@ -53,7 +57,7 @@ class UserProfile {
     'created_at': createdAtUtc.toIso8601String(),
   };
 
-  Map<String, Object> toJson() => {
+  Map<String, Object?> toJson() => {
     'birthYear': birthYear,
     'birthMonth': birthMonth,
     'birthDay': birthDay,
@@ -90,8 +94,8 @@ class UserProfile {
     birthYear: json['birthYear'] as int,
     birthMonth: json['birthMonth'] as int,
     birthDay: json['birthDay'] as int,
-    birthHour: json['birthHour'] as int,
-    birthMinute: json['birthMinute'] as int,
+    birthHour: json['birthHour'] as int?,
+    birthMinute: json['birthMinute'] as int?,
     birthCityId: json['birthCityId'] as String,
     birthCityZhName: json['birthCityZhName'] as String,
     birthCityEnName: json['birthCityEnName'] as String,

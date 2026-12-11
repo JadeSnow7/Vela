@@ -104,6 +104,8 @@ class ChartCardText extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context);
+    final date = DateFormat.yMd(locale.toLanguageTag());
+    if (profile.hasBirthTime) date.add_Hm();
     final copy = BaziProfileCopy.forChart(chart, month.toUtc());
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -158,7 +160,7 @@ class ChartCardText extends StatelessWidget {
         if (includeBirthDetails) ...[
           const SizedBox(height: 8),
           Text(
-            '${locale.languageCode == 'zh' ? profile.birthCityZhName : profile.birthCityEnName} · ${DateFormat.yMd(locale.toLanguageTag()).add_Hm().format(DateTime.utc(profile.birthYear, profile.birthMonth, profile.birthDay, profile.birthHour, profile.birthMinute))}',
+            '${locale.languageCode == 'zh' ? profile.birthCityZhName : profile.birthCityEnName} · ${date.format(DateTime.utc(profile.birthYear, profile.birthMonth, profile.birthDay, profile.birthHour ?? 0, profile.birthMinute ?? 0))}',
             style: text.labelMedium,
           ),
         ],

@@ -94,7 +94,7 @@ void main() {
         }),
       );
       await pumpVela(t, prefs, journalDirectory: dir, client: client);
-      await t.tap(find.text('Past'));
+      await t.tap(find.text('Review'));
       await waitFor(
         t,
         () => find.text('2 journal days · 0 card draws').evaluate().isNotEmpty,
@@ -129,7 +129,7 @@ void main() {
       Future<void> visible(String text) =>
           waitFor(t, () => find.text(text).evaluate().isNotEmpty);
       await pumpVela(t, prefs, journalDirectory: dir, client: client);
-      await press(find.text('Past'));
+      await press(find.text('Review'));
       await visible(content);
       await press(find.text(content));
       await visible('Continue reflection');

@@ -24,6 +24,8 @@ class ChartDetailSheet extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final date = DateFormat.yMd(locale.toLanguageTag()).add_Hms();
+    final birthFormat = DateFormat.yMd(locale.toLanguageTag());
+    if (profile.hasBirthTime) birthFormat.add_Hms();
     final number = NumberFormat('0.##', locale.toLanguageTag());
     final birth = profile.toBirthInput();
     final city = locale.languageCode == 'zh'
@@ -33,13 +35,16 @@ class ChartDetailSheet extends StatelessWidget {
       (l.yearPillar, chart.yearPillar.ganZhi),
       (l.monthPillar, chart.monthPillar.ganZhi),
       (l.dayPillar, chart.dayPillar.ganZhi),
-      (l.hourPillar, chart.hourPillar.ganZhi),
+      if (chart.hourPillar case final hour?) (l.hourPillar, hour.ganZhi),
     ];
     final text = Theme.of(context).textTheme;
     return _SheetBody(
       title: l.detailsHeading,
       children: [
-        Text(l.pillars, style: text.titleLarge),
+        Text(
+          chart.hasHourPillar ? l.pillars : l.threePillars,
+          style: text.titleLarge,
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 18,
@@ -69,30 +74,33 @@ class ChartDetailSheet extends StatelessWidget {
         for (final (name, value) in [
           (
             l.birthLocal,
-            '$city · ${profile.birthTimeZoneId}\n${date.format(DateTime.utc(birth.year, birth.month, birth.day, birth.hour, birth.minute))}',
+            '$city · ${profile.birthTimeZoneId}\n${birthFormat.format(DateTime.utc(birth.year, birth.month, birth.day, birth.hour ?? 0, birth.minute ?? 0))}',
           ),
-          (
-            l.longitudeOffset,
-            l.minutesValue(number.format(chart.longitudeOffsetMinutes)),
-          ),
-          (
-            l.equationOffset,
-            l.minutesValue(number.format(chart.equationOfTimeMinutes)),
-          ),
-          (l.solarTime, date.format(chart.trueSolarTime)),
-          (
-            l.solarShift,
-            chart.dayShift == 0
-                ? l.sameDay
-                : chart.dayShift < 0
-                ? l.previousDay
-                : l.nextDay,
-          ),
+          if (chart.hasHourPillar) ...[
+            (
+              l.longitudeOffset,
+              l.minutesValue(number.format(chart.longitudeOffsetMinutes!)),
+            ),
+            (
+              l.equationOffset,
+              l.minutesValue(number.format(chart.equationOfTimeMinutes!)),
+            ),
+            (l.solarTime, date.format(chart.trueSolarTime!)),
+            (
+              l.solarShift,
+              chart.dayShift == 0
+                  ? l.sameDay
+                  : chart.dayShift! < 0
+                  ? l.previousDay
+                  : l.nextDay,
+            ),
+          ],
         ]) ...[
           Text(name, style: text.labelMedium),
           Text(value, style: text.bodyLarge),
           const SizedBox(height: 12),
         ],
+        if (!chart.hasHourPillar) Text(l.dateOnlyChart),
       ],
     );
   }

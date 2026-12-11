@@ -41,12 +41,52 @@ class VelaAnalytics {
   final String apiKey, host;
   final Future<String> Function() distinctId;
 
-  Future<void> onboardingCompleted() => _send('onboarding_completed', {});
+  Future<void> onboardingCompleted({
+    required bool birthTimeKnown,
+    required bool hasSelfContext,
+  }) => _send('onboarding_completed', {
+    'birth_time_known': birthTimeKnown,
+    'has_self_context': hasSelfContext,
+  });
   Future<void> journalSaved(int moods, bool voice, bool crisis) => _send(
     'journal_saved',
     {'mood_count': moods, 'used_voice': voice, 'crisis_triggered': crisis},
   );
-  Future<void> todayInsightOpened() => _send('today_insight_opened', {});
+  Future<void> arcCreated(bool hasSelfContext) =>
+      _send('arc_created', {'has_self_context': hasSelfContext});
+  Future<void> arcTouchpointOpened(int step, int? daysSincePrev) => _send(
+    'arc_touchpoint_opened',
+    {'step': step, 'days_since_prev': ?daysSincePrev},
+  );
+  Future<void> arcTouchpointCompleted(
+    int step,
+    int? daysSincePrev,
+    int citationCount,
+    bool limitedContext,
+  ) => _send('arc_touchpoint_completed', {
+    'step': step,
+    'days_since_prev': ?daysSincePrev,
+    'citation_count': citationCount,
+    'limited_context': limitedContext,
+  });
+  Future<void> arcClosed(String outcome, int finalStep, String? feedbackTag) {
+    if (!const {'completed', 'shelved', 'crisis_locked'}.contains(outcome) ||
+        (feedbackTag != null &&
+            !const {
+              'clearer',
+              'lighter',
+              'still_thinking',
+              'not_helpful',
+            }.contains(feedbackTag))) {
+      throw ArgumentError('Unknown Arc closure');
+    }
+    return _send('arc_closed', {
+      'outcome': outcome,
+      'final_step': finalStep,
+      'feedback_tag': ?feedbackTag,
+    });
+  }
+
   Future<void> tarotDrawn(bool three) =>
       _send('tarot_drawn', {'spread_type': three ? 'three' : 'single'});
   Future<void> paywallViewed(bool followup) =>
@@ -96,6 +136,7 @@ class VelaAnalytics {
       'tarot',
       'followup',
       'weekly_report',
+      'arc_step',
     }.contains(type)) {
       throw ArgumentError('Unknown action source');
     }

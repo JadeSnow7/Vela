@@ -7,14 +7,14 @@ import 'package:vela/core/theme/vela_theme_visuals.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vela/core/theme/vela_theme.dart';
 import 'package:vela/features/onboarding/data/profile_repository.dart';
-import 'package:vela/features/tomorrow/tomorrow_page.dart';
+import 'package:vela/features/explore/explore_page.dart';
 import 'package:vela/l10n/app_localizations.dart';
 
 import 'onboarding_test_support.dart';
 
 void main() {
   for (final style in VelaThemeStyle.values) {
-    testWidgets('light ${style.name} uses night chrome only on Tomorrow', (
+    testWidgets('light ${style.name} uses night chrome only on Explore', (
       t,
     ) async {
       final dir = isolatedDirectory();
@@ -53,6 +53,18 @@ void main() {
       }
 
       expectPalette(VelaTheme.lightFor(style).colorScheme);
+      expect(
+        t
+            .widget<Image>(
+              find.descendant(
+                of: tab,
+                matching: imageWithAsset(VelaAssets.iconStarburst()),
+              ),
+            )
+            .color,
+        VelaTheme.lightFor(style).colorScheme.primary,
+      );
+      await selectTab('Record');
       final l = lookupAppLocalizations(const Locale('en'));
       expect(find.text(l.moonRhythmHeading), findsOneWidget);
       final phase = 1 + (Lunar.fromDate(DateTime.now()).getDay() - 1) * 7 ~/ 30;
@@ -75,10 +87,8 @@ void main() {
           BlendMode.srcIn,
         );
       }
-      await t.ensureVisible(find.text(l.todayInsightTitle));
-      await t.tap(find.text(l.todayInsightTitle));
-      await t.pumpAndSettle();
-      expect(find.byType(TomorrowPage), findsOneWidget);
+      await selectTab('Explore');
+      expect(find.byType(ExplorePage), findsOneWidget);
       if (style == VelaThemeStyle.starryArchive) {
         expectOriginalImage(t, VelaAssets.starryIcCompass, 1);
         expectOriginalImage(t, VelaAssets.starryIcJournal, .52);
@@ -86,20 +96,64 @@ void main() {
       expectPalette(VelaTheme.nightFor(style).colorScheme);
       expectShellOverlay(SystemUiOverlayStyle.light);
       final overlay = find.descendant(
-        of: find.byType(TomorrowPage),
+        of: find.byType(ExplorePage),
         matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
       );
       expect(
         t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(overlay).value,
         SystemUiOverlayStyle.light,
       );
-      for (final label in ['Today', 'Past']) {
-        await selectTab('Tomorrow');
+      for (final label in ['Home', 'Record', 'Review']) {
+        await selectTab('Explore');
         await selectTab(label);
         expectPalette(VelaTheme.lightFor(style).colorScheme);
         expectShellOverlay(SystemUiOverlayStyle.dark);
       }
     });
+  }
+  for (final style in VelaThemeStyle.values) {
+    testWidgets(
+      'dark ${style.name} marks the selected destination on all four tabs',
+      (t) async {
+        final dir = isolatedDirectory(), prefs = await openPreferences(dir);
+        await prefs.setString('vela.theme_mode', ThemeMode.dark.name);
+        await prefs.setString('vela.theme_style', style.name);
+        await ProfileRepository(prefs).save(beijingProfile());
+        await pumpVela(t, prefs, journalDirectory: dir);
+        final bar = find.byType(CupertinoTabBar);
+        for (final (index, label) in [
+          'Home',
+          'Record',
+          'Review',
+          'Explore',
+        ].indexed) {
+          await selectVelaTab(t, label);
+          final colors =
+              (index == 3
+                      ? VelaTheme.nightFor(style)
+                      : VelaTheme.darkFor(style))
+                  .colorScheme;
+          final widget = t.widget<CupertinoTabBar>(bar);
+          expect(widget.currentIndex, index);
+          expect(widget.backgroundColor, colors.surface);
+          expect(widget.activeColor, colors.primary);
+          expect(widget.inactiveColor, colors.onSurfaceVariant);
+          expect(
+            t
+                .widget<Image>(
+                  find.descendant(
+                    of: bar,
+                    matching: imageWithAsset(
+                      VelaAssets.iconStarburst(night: true),
+                    ),
+                  ),
+                )
+                .color,
+            index == 0 ? colors.primary : colors.onSurfaceVariant,
+          );
+        }
+      },
+    );
   }
   testWidgets('Starry Archive uses original gold on a dark Today page', (
     t,
@@ -113,6 +167,7 @@ void main() {
     await prefs.setString('vela.theme_mode', ThemeMode.dark.name);
     await ProfileRepository(prefs).save(beijingProfile());
     await pumpVela(t, prefs, journalDirectory: dir);
+    await selectVelaTab(t, 'Record');
     expectOriginalImage(t, VelaAssets.starryIcQuill, 1);
     expectOriginalImage(t, VelaAssets.starryIcCompass, .52);
     expectOriginalImage(t, VelaAssets.starryIcProfile, 1);

@@ -10,7 +10,7 @@ enum WuXing {
 }
 
 class BirthInput {
-  const BirthInput({
+  BirthInput({
     required this.year,
     required this.month,
     required this.day,
@@ -19,9 +19,26 @@ class BirthInput {
     this.second = 0,
     required this.timeZoneId,
     required this.longitude,
-  });
+  }) {
+    validateTime(hour, minute);
+    if (!(longitude >= -180 && longitude <= 180)) {
+      throw RangeError.range(longitude, -180, 180, 'longitude');
+    }
+  }
 
-  final int year, month, day, hour, minute, second;
+  static void validateTime(int? hour, int? minute) {
+    if ((hour == null) != (minute == null)) {
+      throw ArgumentError('Birth hour and minute must be provided together');
+    }
+    if (hour != null) RangeError.checkValueInInterval(hour, 0, 23, 'hour');
+    if (minute != null) {
+      RangeError.checkValueInInterval(minute, 0, 59, 'minute');
+    }
+  }
+
+  final int year, month, day, second;
+  final int? hour, minute;
+  bool get hasBirthTime => hour != null && minute != null;
   final String timeZoneId;
 
   /// 出生地经度，东经为正，西经为负。
@@ -52,21 +69,23 @@ class BaziChart {
   });
 
   /// 出生瞬间，用 UTC 表示。
-  final DateTime utcTime;
+  final DateTime? utcTime;
 
   /// 用 UTC 类型承载北京时间的钟面读数，供节气表查询。
-  final DateTime beijingTime;
+  final DateTime? beijingTime;
 
   /// 用 UTC 类型承载出生地真太阳时的钟面读数，供日柱和时柱计算。
-  final DateTime trueSolarTime;
+  final DateTime? trueSolarTime;
 
   /// 相对格林尼治子午线的经度时差，以分钟计（东经为正）。
-  final double longitudeOffsetMinutes;
-  final double equationOfTimeMinutes;
+  final double? longitudeOffsetMinutes;
+  final double? equationOfTimeMinutes;
 
   /// 真太阳日期减去出生地民用日期的天数。
-  final int dayShift;
-  final GanZhiPillar yearPillar, monthPillar, dayPillar, hourPillar;
+  final int? dayShift;
+  final GanZhiPillar yearPillar, monthPillar, dayPillar;
+  final GanZhiPillar? hourPillar;
+  bool get hasHourPillar => hourPillar != null;
   final int sect;
 
   String get dayMaster => dayPillar.gan;
@@ -74,7 +93,7 @@ class BaziChart {
 
   Map<WuXing, int> get fiveElementCounts {
     final counts = {for (final element in WuXing.values) element: 0};
-    for (final pillar in [yearPillar, monthPillar, dayPillar, hourPillar]) {
+    for (final pillar in [yearPillar, monthPillar, dayPillar, ?hourPillar]) {
       counts[pillar.ganElement] = counts[pillar.ganElement]! + 1;
       counts[pillar.zhiElement] = counts[pillar.zhiElement]! + 1;
     }

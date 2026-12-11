@@ -5,13 +5,69 @@ List<String> pillars(BaziChart chart) => [
   chart.yearPillar.ganZhi,
   chart.monthPillar.ganZhi,
   chart.dayPillar.ganZhi,
-  chart.hourPillar.ganZhi,
+  chart.hourPillar!.ganZhi,
 ];
 
 void main() {
+  test('unknown birth time uses civil noon only for seasonal lookup', () {
+    BirthInput input(
+      String zone,
+      int year,
+      int month,
+      int day, [
+      int? hour,
+      int? minute,
+    ]) => BirthInput(
+      year: year,
+      month: month,
+      day: day,
+      hour: hour,
+      minute: minute,
+      timeZoneId: zone,
+      longitude: zone == 'Asia/Shanghai' ? 116.4074 : -74.006,
+    );
+    final beijing = BaziCalculator.calculate(
+      input('Asia/Shanghai', 2024, 2, 4),
+    );
+    final newYork = BaziCalculator.calculate(
+      input('America/New_York', 2024, 2, 4),
+    );
+    expect(beijing.monthPillar.ganZhi, '乙丑');
+    expect(newYork.monthPillar.ganZhi, '丙寅');
+    expect(beijing.dayPillar.ganZhi, '戊戌');
+    expect(newYork.dayPillar.ganZhi, beijing.dayPillar.ganZhi);
+    expect(beijing.fiveElementCounts.values.reduce((a, b) => a + b), 6);
+    expect(beijing.hasHourPillar, isFalse);
+    expect([
+      beijing.utcTime,
+      beijing.beijingTime,
+      beijing.trueSolarTime,
+      beijing.longitudeOffsetMinutes,
+      beijing.equationOfTimeMinutes,
+      beijing.dayShift,
+      beijing.hourPillar,
+    ], everyElement(isNull));
+    expect(
+      () => BaziCalculator.calculate(input('Pacific/Apia', 2011, 12, 30)),
+      throwsArgumentError,
+    );
+    for (final (h, m) in [
+      (null, 0),
+      (12, null),
+      (24, 0),
+      (0, 60),
+      (-1, 30),
+      (0, -1),
+    ]) {
+      expect(
+        () => input('Asia/Shanghai', 1995, 8, 15, h, m),
+        throwsArgumentError,
+      );
+    }
+  });
   test('北京常规命盘，真太阳时和五行计数', () {
     final chart = BaziCalculator.calculate(
-      const BirthInput(
+      BirthInput(
         year: 1995,
         month: 8,
         day: 15,
@@ -41,7 +97,7 @@ void main() {
 
   test('乌鲁木齐凌晨回退到前一天亥时', () {
     final chart = BaziCalculator.calculate(
-      const BirthInput(
+      BirthInput(
         year: 2024,
         month: 2,
         day: 5,
@@ -59,7 +115,7 @@ void main() {
 
   test('抚远夜间进入次日子时', () {
     final chart = BaziCalculator.calculate(
-      const BirthInput(
+      BirthInput(
         year: 2023,
         month: 11,
         day: 3,
@@ -76,7 +132,7 @@ void main() {
 
   test('立春后同一瞬间，乌鲁木齐和纽约共享年月柱，各用当地时柱', () {
     final urumqi = BaziCalculator.calculate(
-      const BirthInput(
+      BirthInput(
         year: 2024,
         month: 2,
         day: 4,
@@ -87,7 +143,7 @@ void main() {
       ),
     );
     final newYork = BaziCalculator.calculate(
-      const BirthInput(
+      BirthInput(
         year: 2024,
         month: 2,
         day: 4,
@@ -107,7 +163,7 @@ void main() {
   });
 
   test('1990 年上海夏令时，晚子时切换流派只改变日柱', () {
-    const input = BirthInput(
+    final input = BirthInput(
       year: 1990,
       month: 7,
       day: 1,
@@ -129,7 +185,7 @@ void main() {
 
   test('闰年三月初，乌鲁木齐真太阳日期回退到二月二十九日', () {
     final chart = BaziCalculator.calculate(
-      const BirthInput(
+      BirthInput(
         year: 2024,
         month: 3,
         day: 1,
@@ -139,7 +195,7 @@ void main() {
         longitude: 87.6168,
       ),
     );
-    final solar = chart.trueSolarTime;
+    final solar = chart.trueSolarTime!;
     expect((solar.year, solar.month, solar.day), (2024, 2, 29));
     expect(chart.dayShift, -1);
   });

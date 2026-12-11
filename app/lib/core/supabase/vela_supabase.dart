@@ -18,7 +18,13 @@ Future<SupabaseClient?> initializeVelaSupabase({
   if (client.auth.currentSession == null) {
     await _retryAuth(client.auth.signInAnonymously);
   } else if (client.auth.currentSession!.isExpired) {
-    await _retryAuth(client.auth.refreshSession);
+    final owner = client.auth.currentUser!.id;
+    try {
+      await _retryAuth(client.auth.refreshSession);
+    } on AuthRetryableFetchException {
+      // A returning user can still open their own cache while offline.
+      if (client.auth.currentUser?.id != owner) rethrow;
+    }
   }
   return client;
 }

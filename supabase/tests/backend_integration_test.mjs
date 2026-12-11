@@ -6,8 +6,8 @@ import {
   embeddingModel,
   primary,
   secondary,
-} from "../functions/journal-feedback/providers.ts";
-import { detectsCrisis } from "../functions/journal-feedback/crisis.ts";
+} from "../functions/_shared/providers.ts";
+import { detectsCrisis } from "../functions/_shared/crisis.ts";
 
 import { api, cleanup, key, signup, status, table } from "./local_stack.mjs";
 const invoke = (session, body, expected = 200) =>

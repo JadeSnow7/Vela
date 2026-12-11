@@ -1,4 +1,4 @@
-import { HttpError } from "../journal-feedback/backend.ts";
+import { HttpError } from "../_shared/http_error.ts";
 import { TarotBackend } from "./backend.ts";
 import { parseInput } from "./contract.ts";
 

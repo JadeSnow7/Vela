@@ -1,4 +1,4 @@
-import { HttpError } from "../journal-feedback/backend.ts";
+import { HttpError } from "../_shared/http_error.ts";
 
 const issuer = "https://appleid.apple.com";
 const utf8 = new TextEncoder();

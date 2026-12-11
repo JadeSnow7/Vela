@@ -8,8 +8,8 @@ import {
   object,
   reservation,
 } from "../_shared/reflection.ts";
-import { detectsCrisis } from "../journal-feedback/crisis.ts";
-import { JournalBackend } from "../journal-feedback/backend.ts";
+import { detectsCrisis } from "../_shared/crisis.ts";
+import { MeteredModels } from "../_shared/metered_models.ts";
 endpoint((raw) => {
   const v = object(raw),
     locale = language(v.locale),
@@ -63,7 +63,7 @@ endpoint((raw) => {
     );
     if (!target) throw Error("Target unavailable");
     const history = await messages();
-    const vector = await new JournalBackend(db.key, db.owner).vector(
+    const vector = await new MeteredModels(db.key, db.owner).vector(
       message,
       true,
     );

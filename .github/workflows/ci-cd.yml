@@ -188,7 +188,7 @@ jobs:
           supabase db push
           for directory in supabase/functions/*/; do
             fn=$(basename "$directory")
-            [[ "$fn" != _shared ]] || continue
+            [[ -f "${directory}index.ts" ]] || continue
             supabase functions deploy "$fn" --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
           done
 

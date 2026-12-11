@@ -1,12 +1,12 @@
 import { Database } from "./database.ts";
 import { key, session } from "./session.ts";
-import { HttpError } from "../journal-feedback/backend.ts";
+import { HttpError } from "./http_error.ts";
 import {
   chatJson,
   cost,
   deepModel,
   primary,
-} from "../journal-feedback/providers.ts";
+} from "./providers.ts";
 
 export class Reflection extends Database {
   rpc(name: string, args: Record<string, unknown>) {
@@ -24,7 +24,7 @@ export class Reflection extends Database {
     data: unknown,
     parse: (raw: unknown) => T,
   ) {
-    for (const model of [deepModel, primary] as const) {
+    for (const model of [primary, deepModel] as const) {
       const usage = { input: 0, output: 0 };
       const metrics = () => ({
         provider: model === primary ? "openai" : "google",
@@ -47,7 +47,7 @@ export class Reflection extends Database {
           ),
         );
       } catch (error) {
-        if (model === deepModel) {
+        if (model === primary) {
           await this.db("ai_usage_logs", "POST", {
             ...metrics(),
             user_id: this.owner,
@@ -75,8 +75,8 @@ export class Reflection extends Database {
 }
 export const reservation = {
   daily_limit: 20,
-  chat_provider: "google",
-  chat_model: deepModel,
+  chat_provider: "openai",
+  chat_model: primary,
 };
 export function failure(code: string, entitlements?: unknown) {
   const statuses: Record<string, number> = {

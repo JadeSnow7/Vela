@@ -1,5 +1,5 @@
-import { HttpError } from "../journal-feedback/backend.ts";
-import type { Key } from "../journal-feedback/providers.ts";
+import { HttpError } from "./http_error.ts";
+import type { Key } from "./providers.ts";
 export class Database {
   readonly key: Key;
   readonly owner: string;

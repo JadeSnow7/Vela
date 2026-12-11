@@ -41,8 +41,8 @@ async function checkReservations() {
     target_type: "journal",
     target_id: target,
     daily_limit: 20,
-    chat_provider: "google",
-    chat_model: "gemini-3.6-flash",
+    chat_provider: "openai",
+    chat_model: "gpt-6-luna",
   };
   await post(table("rpc/reserve_followup_turn"), args, session, 403);
   const ent = () => post(table("rpc/get_my_entitlements"), {}, session);
@@ -83,8 +83,8 @@ async function checkReservations() {
     week_start: week.weekStartDate,
     max_refreshes: 2,
     daily_limit: 20,
-    chat_provider: "google",
-    chat_model: "gemini-3.6-flash",
+    chat_provider: "openai",
+    chat_model: "gpt-6-luna",
   };
   const hold = await rpc("reserve_weekly_report_call", reportArgs);
   assert.equal(
@@ -210,8 +210,8 @@ async function checkGeneration() {
     target_type: "tarot",
     target_id: readingId,
     daily_limit: 20,
-    chat_provider: "google",
-    chat_model: "gemini-3.6-flash",
+    chat_provider: "openai",
+    chat_model: "gpt-6-luna",
   });
   assert.equal(held.grant_source, "tarot_included");
   await rpc(

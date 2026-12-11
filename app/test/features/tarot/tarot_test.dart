@@ -18,7 +18,7 @@ Future<Directory> openTable(WidgetTester t) async {
   final dir = isolatedDirectory(), prefs = await openPreferences(dir);
   await ProfileRepository(prefs).save(beijingProfile());
   await pumpVela(t, prefs, journalDirectory: dir);
-  await tap(t, find.text('Tomorrow'));
+  await tap(t, find.text('Explore'));
   return dir;
 }
 
@@ -142,7 +142,7 @@ void main() {
           t.widgetList<TarotCardWidget>(cards).every((c) => !c.revealed),
           true,
         );
-        await tap(t, find.text('Past'));
+        await tap(t, find.text('Review'));
         expect((await TarotRepository(dir).history()).length, 2);
         expect(t.takeException(), isNull);
       },

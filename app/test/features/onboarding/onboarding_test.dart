@@ -7,6 +7,7 @@ import 'package:vela/features/bazi/bazi.dart';
 import 'package:vela/features/onboarding/data/birth_cities.dart';
 import 'package:vela/features/onboarding/data/profile_repository.dart';
 import 'package:vela/features/onboarding/domain/bazi_profile_copy.dart';
+import 'package:vela/features/onboarding/domain/user_profile.dart';
 import 'package:vela/features/onboarding/presentation/widgets/chart_card_view.dart';
 import 'package:vela/features/onboarding/presentation/widgets/chart_sheets.dart';
 import 'package:vela/l10n/app_localizations.dart';
@@ -120,12 +121,97 @@ void main() {
       final reader = ProfileRepository(await openPreferences(directory));
       final read = reader.load()!;
       expect(read.toJson(), p.toJson());
-      expect(read.calculateChart().hourPillar.ganZhi, '丁巳');
+      expect(read.calculateChart().hourPillar!.ganZhi, '丁巳');
       await reader.clear();
       expect(
         ProfileRepository(await openPreferences(directory)).load(),
         isNull,
       );
+    },
+  );
+
+  testWidgets(
+    'known time can be cleared, shared as date only and edited again',
+    (t) async {
+      final prefs = await openPreferences(isolatedDirectory());
+      final repository = ProfileRepository(prefs);
+      await repository.save(beijingProfile());
+      await pumpVela(t, prefs);
+      await t.tap(find.byTooltip('View my card'));
+      await t.pumpAndSettle();
+      await tapText(t, 'Edit profile');
+      const unknown = 'I’m unsure of my birth time';
+      await tapText(t, unknown);
+      await tapText(t, unknown);
+      expect(
+        t
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
+            .onPressed,
+        isNull,
+      );
+      await tapText(t, unknown);
+      await tapText(t, 'Continue');
+      await tapText(t, 'Continue');
+      await tapText(t, 'Create my card');
+      await tapText(t, 'View details');
+      expect(find.text('Three pillars'), findsOneWidget);
+      expect(find.text('Hour'), findsNothing);
+      expect(find.text('True solar time'), findsNothing);
+      expect(
+        find.text('Calculated by birth date without a specific birth time.'),
+        findsOneWidget,
+      );
+      await t.tap(find.byType(CloseButton));
+      await t.pumpAndSettle();
+      await tapText(t, 'Save changes');
+      final profile = repository.load()!;
+      expect(profile.hasBirthTime, isFalse);
+      final row = profile.toDatabaseRow();
+      expect(
+        row.containsKey('birth_hour') && row.containsKey('birth_minute'),
+        isTrue,
+      );
+      expect(UserProfile.fromDatabaseRow(row).toJson(), profile.toJson());
+      expect(
+        () => UserProfile.fromDatabaseRow({...row, 'birth_minute': 30}),
+        throwsArgumentError,
+      );
+      expect(
+        () => UserProfile.fromJson({
+          ...profile.toJson(),
+          'birthHour': 24,
+          'birthMinute': 0,
+        }),
+        throwsArgumentError,
+      );
+      await t.tap(find.byTooltip('View my card'));
+      await t.pumpAndSettle();
+      await tapText(t, 'Edit profile');
+      expect(
+        t
+            .widget<CheckboxListTile>(
+              find.widgetWithText(CheckboxListTile, unknown),
+            )
+            .value,
+        isTrue,
+      );
+      expect(find.text('Choose birth time'), findsNothing);
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [AppLocalizations.delegate],
+          home: Scaffold(
+            body: ChartCardText(
+              profile: profile,
+              chart: profile.calculateChart(),
+              month: DateTime.utc(2026, 12),
+              includeBirthDetails: true,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Beijing · 8/15/1995'), findsOneWidget);
     },
   );
 
@@ -217,8 +303,8 @@ void main() {
     }
     await t.tap(find.byType(CloseButton));
     await t.pumpAndSettle();
-    await tapText(t, 'Start journaling');
-    expect(find.text('Today'), findsOneWidget);
+    await tapText(t, 'Go to home');
+    expect(find.text('Home'), findsOneWidget);
     expect(find.text('Finish my sketchbook'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     final fresh = await openPreferences(dir);
@@ -226,7 +312,7 @@ void main() {
     expect(saved.realityAnswers, {'focus': 'Private reflection'});
     expect(saved.birthCityId, 'new-york');
     await pumpVela(t, fresh);
-    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
     await t.tap(find.byTooltip('View my card'));
     await t.pumpAndSettle();
     await tapText(t, 'Edit profile');

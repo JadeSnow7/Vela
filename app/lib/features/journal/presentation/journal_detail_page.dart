@@ -51,7 +51,7 @@ class JournalDetailPage extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: BackButton(
                 onPressed: () =>
-                    context.canPop() ? context.pop() : context.go('/past'),
+                    context.canPop() ? context.pop() : context.go('/review'),
               ),
             ),
             if (entries.hasError)

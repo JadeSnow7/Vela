@@ -10,13 +10,186 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get tabPast => '往日';
+  String get tabHome => '首页';
 
   @override
-  String get tabToday => '今日';
+  String get tabRecord => '记录';
 
   @override
-  String get tabTomorrow => '明日';
+  String get tabReview => '回顾';
+
+  @override
+  String get tabExplore => '探索';
+
+  @override
+  String get returnHome => '返回首页';
+
+  @override
+  String get arcIntro => '选一件在意的事，分四次慢慢看清。';
+
+  @override
+  String get arcStart => '开始新课题';
+
+  @override
+  String get arcNew => '新课题';
+
+  @override
+  String get arcTopic => '最近在意哪件事？';
+
+  @override
+  String get arcInput => '此刻的感受或现状';
+
+  @override
+  String get arcContext => '相关背景（选填）';
+
+  @override
+  String get arcSend => '提交记录';
+
+  @override
+  String get arcSending => '正在整理这次记录…';
+
+  @override
+  String get arcContinue => '继续下一步';
+
+  @override
+  String get arcView => '查看记录';
+
+  @override
+  String get arcJournal => '记一笔日常观察';
+
+  @override
+  String arcWait(String time) {
+    return '可在$time后继续';
+  }
+
+  @override
+  String get arcStepOne => '选定课题';
+
+  @override
+  String get arcStepTwo => '情境观察';
+
+  @override
+  String get arcStepThree => '尝试微行动';
+
+  @override
+  String get arcStepFour => '回看变化';
+
+  @override
+  String get arcPromptTwo => '最近哪一幕让你想起这件事？';
+
+  @override
+  String get arcPromptThree => '你想试着做一点什么改变？';
+
+  @override
+  String get arcPromptFour => '回看这几天，你留意到了什么？';
+
+  @override
+  String get arcPrevious => '上次留下的问题';
+
+  @override
+  String get arcArchive => '已归档课题';
+
+  @override
+  String get arcShelve => '暂时搁置';
+
+  @override
+  String get arcShelveAsk => '暂时搁置这个课题？';
+
+  @override
+  String get arcShelveNote => '可以在回顾里重读已有记录。';
+
+  @override
+  String get arcKeep => '保留课题';
+
+  @override
+  String get arcShelved => '已搁置';
+
+  @override
+  String get arcCompleted => '已结案';
+
+  @override
+  String get arcFeedback => '现在感觉如何？';
+
+  @override
+  String get arcClearer => '更清楚了';
+
+  @override
+  String get arcLighter => '轻松了一些';
+
+  @override
+  String get arcThinking => '还在思考';
+
+  @override
+  String get arcUnhelpful => '没帮到我';
+
+  @override
+  String get arcNote => '补充一句（选填）';
+
+  @override
+  String get arcSaveFeedback => '提交反馈';
+
+  @override
+  String get arcSkip => '先跳过';
+
+  @override
+  String get arcJournalSource => '日记原文';
+
+  @override
+  String get arcTurnSource => '此前的课题记录';
+
+  @override
+  String get arcProfileSource => '建档时的自述';
+
+  @override
+  String get arcOffline => '当前离线，可查看本机记录。';
+
+  @override
+  String get arcMissing => '暂时找不到这个课题。';
+
+  @override
+  String get arcSyncError => '课题同步失败，可重新加载。';
+
+  @override
+  String get arcCacheError => '暂时无法读取本机课题。';
+
+  @override
+  String get arcInvalid => '请检查输入后重试。';
+
+  @override
+  String get arcZoneError => '请检查设备时区后重试。';
+
+  @override
+  String get arcEntitlement => '当前账号暂无课题使用资格。';
+
+  @override
+  String get arcConflict => '课题已有更新，请重新打开。';
+
+  @override
+  String get arcBusy => '这一步正在处理，请稍后重试。';
+
+  @override
+  String get arcActiveExists => '请回首页继续当前课题。';
+
+  @override
+  String get arcLimit => '今天已达上限，明天再来。';
+
+  @override
+  String get arcGenerationError => '这次整理未完成，可以重试。';
+
+  @override
+  String get arcReminderTitle => '课题提醒';
+
+  @override
+  String get arcReminderBody => '有空时，可以继续下一步。';
+
+  @override
+  String get arcRequired => '请填写课题和此刻的感受。';
+
+  @override
+  String get arcResponse => '你的观察';
+
+  @override
+  String get arcCare => '先停一停，找一份支持。';
 
   @override
   String get pastEmpty => '你写下的日记会出现在这里。';
@@ -88,7 +261,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareCard => '分享底盘卡';
 
   @override
-  String get startJournal => '开始记录';
+  String get enterHome => '进入首页';
 
   @override
   String get editProfile => '修改资料';
@@ -113,6 +286,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get detailsHeading => '底盘详情';
+
+  @override
+  String get unknownBirthTime => '不确定出生时间';
+
+  @override
+  String get threePillars => '三柱干支';
+
+  @override
+  String get dateOnlyChart => '按出生当日排盘，未精确到时刻';
 
   @override
   String get pillars => '四柱干支';
@@ -306,9 +488,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get openSupport => '查看求助资源';
-
-  @override
-  String get returnToday => '返回今日';
 
   @override
   String get contactError => '无法打开，请复制下方联系方式';
@@ -953,12 +1132,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get moonRhythmHeading => '我的节律';
-
-  @override
-  String get todayInsightTitle => '今日启示';
-
-  @override
-  String get todayInsightSubtitle => '抽一张牌，看清此刻方向';
 
   @override
   String moonRhythmPosition(int phase) {

@@ -26,25 +26,28 @@ class VelaThemeIcon extends StatelessWidget {
     final dark = colors.brightness == Brightness.dark;
     final path = switch (style) {
       VelaIconStyle.monochrome => switch (kind) {
+        VelaIconKind.home => VelaAssets.iconStarburst(night: dark),
         VelaIconKind.journal => VelaAssets.iconJournal(night: dark),
         VelaIconKind.quill => VelaAssets.iconQuill(night: dark),
         VelaIconKind.compass => VelaAssets.iconCompass(night: dark),
         VelaIconKind.profile => VelaAssets.iconProfile(night: dark),
       },
       VelaIconStyle.watercolor => switch (kind) {
+        VelaIconKind.home => VelaAssets.iconStarburst(night: dark),
         VelaIconKind.journal => VelaAssets.gardenIcJournal,
         VelaIconKind.quill => VelaAssets.gardenIcQuill,
         VelaIconKind.compass => VelaAssets.gardenIcCompass,
         VelaIconKind.profile => VelaAssets.gardenIcProfile,
       },
       VelaIconStyle.brushedGold => switch (kind) {
+        VelaIconKind.home => VelaAssets.iconStarburst(night: dark),
         VelaIconKind.journal => VelaAssets.starryIcJournal,
         VelaIconKind.quill => VelaAssets.starryIcQuill,
         VelaIconKind.compass => VelaAssets.starryIcCompass,
         VelaIconKind.profile => VelaAssets.starryIcProfile,
       },
     };
-    if (style == VelaIconStyle.monochrome) {
+    if (kind == VelaIconKind.home || style == VelaIconStyle.monochrome) {
       return Image.asset(
         path,
         width: size,

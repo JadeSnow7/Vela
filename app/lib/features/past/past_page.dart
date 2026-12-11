@@ -12,6 +12,9 @@ import '../journal/domain/journal_entry.dart';
 import '../journal/presentation/journal_controller.dart';
 import '../journal/presentation/widgets/entry_feedback.dart';
 import '../report/weekly_page.dart';
+import '../arc/arc_controller.dart';
+import '../arc/arc_labels.dart';
+import '../arc/arc_models.dart';
 import '../tarot/data/tarot_repository.dart';
 import '../tarot/domain/tarot_reading.dart';
 
@@ -31,6 +34,7 @@ class PastPage extends ConsumerWidget {
 
   Widget _content(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final arcs = ref.watch(arcStateProvider);
     final journal = ref.watch(journalProvider);
     if (journal.hasError) {
       return const Center(child: JournalReadError());
@@ -114,6 +118,27 @@ class PastPage extends ConsumerWidget {
                 onPressed: () => context.push('/report/weekly'),
                 child: Text(l.viewWeekly),
               ),
+              if (arcs.archive.isNotEmpty ||
+                  arcs.issue == 'cache' ||
+                  arcs.issue == 'sync') ...[
+                Text(l.arcArchive, style: text.titleLarge),
+                if (arcs.issue == 'cache' || arcs.issue == 'sync')
+                  TextButton(
+                    onPressed: ref.read(arcStateProvider.notifier).refresh,
+                    child: Text(
+                      '${arcErrorLabel(l, arcs.issue)} ${l.retryJournal}',
+                    ),
+                  ),
+                for (final arc in arcs.archive)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(arc.topic),
+                    subtitle: Text(
+                      '${arc.status == ArcStatus.completed ? l.arcCompleted : l.arcShelved} · ${DateFormat.yMMMd(l.localeName).format(arc.closedAt!.toLocal())}',
+                    ),
+                    onTap: () => context.push('/arc/${arc.id}'),
+                  ),
+              ],
               if (items.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 32),

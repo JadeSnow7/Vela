@@ -98,23 +98,365 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
-  /// No description provided for @tabPast.
+  /// No description provided for @tabHome.
   ///
   /// In en, this message translates to:
-  /// **'Past'**
-  String get tabPast;
+  /// **'Home'**
+  String get tabHome;
 
-  /// No description provided for @tabToday.
+  /// No description provided for @tabRecord.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
-  String get tabToday;
+  /// **'Record'**
+  String get tabRecord;
 
-  /// No description provided for @tabTomorrow.
+  /// No description provided for @tabReview.
   ///
   /// In en, this message translates to:
-  /// **'Tomorrow'**
-  String get tabTomorrow;
+  /// **'Review'**
+  String get tabReview;
+
+  /// No description provided for @tabExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get tabExplore;
+
+  /// No description provided for @returnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Return home'**
+  String get returnHome;
+
+  /// No description provided for @arcIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore one concern over four short reflections.'**
+  String get arcIntro;
+
+  /// No description provided for @arcStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a reflection'**
+  String get arcStart;
+
+  /// No description provided for @arcNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New reflection'**
+  String get arcNew;
+
+  /// No description provided for @arcTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s on your mind?'**
+  String get arcTopic;
+
+  /// No description provided for @arcInput.
+  ///
+  /// In en, this message translates to:
+  /// **'What feels important right now?'**
+  String get arcInput;
+
+  /// No description provided for @arcContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Background (optional)'**
+  String get arcContext;
+
+  /// No description provided for @arcSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit reflection'**
+  String get arcSend;
+
+  /// No description provided for @arcSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your reflection…'**
+  String get arcSending;
+
+  /// No description provided for @arcContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reflection'**
+  String get arcContinue;
+
+  /// No description provided for @arcView.
+  ///
+  /// In en, this message translates to:
+  /// **'View reflection'**
+  String get arcView;
+
+  /// No description provided for @arcJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an observation'**
+  String get arcJournal;
+
+  /// No description provided for @arcWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue after {time}'**
+  String arcWait(String time);
+
+  /// No description provided for @arcStepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the concern'**
+  String get arcStepOne;
+
+  /// No description provided for @arcStepTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice a situation'**
+  String get arcStepTwo;
+
+  /// No description provided for @arcStepThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a small action'**
+  String get arcStepThree;
+
+  /// No description provided for @arcStepFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Look back'**
+  String get arcStepFour;
+
+  /// No description provided for @arcPromptTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened in one recent situation?'**
+  String get arcPromptTwo;
+
+  /// No description provided for @arcPromptThree.
+  ///
+  /// In en, this message translates to:
+  /// **'What small change would you like to try?'**
+  String get arcPromptThree;
+
+  /// No description provided for @arcPromptFour.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you notice over these days?'**
+  String get arcPromptFour;
+
+  /// No description provided for @arcPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'A question to revisit'**
+  String get arcPrevious;
+
+  /// No description provided for @arcArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Past reflections'**
+  String get arcArchive;
+
+  /// No description provided for @arcShelve.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get arcShelve;
+
+  /// No description provided for @arcShelveAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Set this reflection aside?'**
+  String get arcShelveAsk;
+
+  /// No description provided for @arcShelveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can revisit these steps in Review.'**
+  String get arcShelveNote;
+
+  /// No description provided for @arcKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reflection'**
+  String get arcKeep;
+
+  /// No description provided for @arcShelved.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get arcShelved;
+
+  /// No description provided for @arcCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get arcCompleted;
+
+  /// No description provided for @arcFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you feel now?'**
+  String get arcFeedback;
+
+  /// No description provided for @arcClearer.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearer'**
+  String get arcClearer;
+
+  /// No description provided for @arcLighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter'**
+  String get arcLighter;
+
+  /// No description provided for @arcThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Still thinking'**
+  String get arcThinking;
+
+  /// No description provided for @arcUnhelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Not helpful'**
+  String get arcUnhelpful;
+
+  /// No description provided for @arcNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note (optional)'**
+  String get arcNote;
+
+  /// No description provided for @arcSaveFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get arcSaveFeedback;
+
+  /// No description provided for @arcSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get arcSkip;
+
+  /// No description provided for @arcJournalSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get arcJournalSource;
+
+  /// No description provided for @arcTurnSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier step'**
+  String get arcTurnSource;
+
+  /// No description provided for @arcProfileSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile background'**
+  String get arcProfileSource;
+
+  /// No description provided for @arcOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Working offline. Saved reflections are available.'**
+  String get arcOffline;
+
+  /// No description provided for @arcMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This reflection is unavailable.'**
+  String get arcMissing;
+
+  /// No description provided for @arcSyncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t refresh your reflections.'**
+  String get arcSyncError;
+
+  /// No description provided for @arcCacheError.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved reflections could not be read.'**
+  String get arcCacheError;
+
+  /// No description provided for @arcInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your entries and try again.'**
+  String get arcInvalid;
+
+  /// No description provided for @arcZoneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your device time zone.'**
+  String get arcZoneError;
+
+  /// No description provided for @arcEntitlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Access is required to start this reflection.'**
+  String get arcEntitlement;
+
+  /// No description provided for @arcConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The reflection changed. Reopen it to continue.'**
+  String get arcConflict;
+
+  /// No description provided for @arcBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'This step is processing. Try again shortly.'**
+  String get arcBusy;
+
+  /// No description provided for @arcActiveExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue your open reflection from Home.'**
+  String get arcActiveExists;
+
+  /// No description provided for @arcLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit reached. Try again tomorrow.'**
+  String get arcLimit;
+
+  /// No description provided for @arcGenerationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t finish this reflection. Try again.'**
+  String get arcGenerationError;
+
+  /// No description provided for @arcReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection reminder'**
+  String get arcReminderTitle;
+
+  /// No description provided for @arcReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next step is ready whenever you are.'**
+  String get arcReminderBody;
+
+  /// No description provided for @arcRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your concern and how things feel now.'**
+  String get arcRequired;
+
+  /// No description provided for @arcResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your observation'**
+  String get arcResponse;
+
+  /// No description provided for @arcCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s pause and find some support.'**
+  String get arcCare;
 
   /// No description provided for @pastEmpty.
   ///
@@ -254,11 +596,11 @@ abstract class AppLocalizations {
   /// **'Share card'**
   String get shareCard;
 
-  /// No description provided for @startJournal.
+  /// No description provided for @enterHome.
   ///
   /// In en, this message translates to:
-  /// **'Start journaling'**
-  String get startJournal;
+  /// **'Go to home'**
+  String get enterHome;
 
   /// No description provided for @editProfile.
   ///
@@ -307,6 +649,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chart details'**
   String get detailsHeading;
+
+  /// No description provided for @unknownBirthTime.
+  ///
+  /// In en, this message translates to:
+  /// **'I’m unsure of my birth time'**
+  String get unknownBirthTime;
+
+  /// No description provided for @threePillars.
+  ///
+  /// In en, this message translates to:
+  /// **'Three pillars'**
+  String get threePillars;
+
+  /// No description provided for @dateOnlyChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated by birth date without a specific birth time.'**
+  String get dateOnlyChart;
 
   /// No description provided for @pillars.
   ///
@@ -589,12 +949,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find support'**
   String get openSupport;
-
-  /// No description provided for @returnToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Return to Today'**
-  String get returnToday;
 
   /// No description provided for @contactError.
   ///
@@ -1255,18 +1609,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My rhythm'**
   String get moonRhythmHeading;
-
-  /// No description provided for @todayInsightTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s insight'**
-  String get todayInsightTitle;
-
-  /// No description provided for @todayInsightSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Draw a card for clarity today'**
-  String get todayInsightSubtitle;
 
   /// No description provided for @moonRhythmPosition.
   ///

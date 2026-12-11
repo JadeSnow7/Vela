@@ -62,7 +62,7 @@ void main() {
         addTearDown(t.view.reset);
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         await pumpVela(t, prefs, journalDirectory: dir);
-        await tap(t, find.text('Past'));
+        await tap(t, find.text('Review'));
         expect(find.text('1 journal day · 0 card draws'), findsOneWidget);
         await tap(t, find.text(entry.content));
         await tap(t, find.text('Continue reflection'));

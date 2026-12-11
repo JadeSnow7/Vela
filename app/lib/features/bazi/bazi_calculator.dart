@@ -8,10 +8,25 @@ abstract final class BaziCalculator {
     RangeError.checkValueInInterval(sect, 1, 2, 'sect');
     final utc = localToUtc(input);
     final beijing = _beijingTime(utc);
+    final seasonal = _eightChar(beijing, sect);
+    if (!input.hasBirthTime) {
+      return BaziChart(
+        utcTime: null,
+        beijingTime: null,
+        trueSolarTime: null,
+        longitudeOffsetMinutes: null,
+        equationOfTimeMinutes: null,
+        dayShift: null,
+        yearPillar: _pillar(seasonal.getYearGan(), seasonal.getYearZhi()),
+        monthPillar: _pillar(seasonal.getMonthGan(), seasonal.getMonthZhi()),
+        dayPillar: flowDayOn(DateTime.utc(input.year, input.month, input.day)),
+        hourPillar: null,
+        sect: sect,
+      );
+    }
     final solar = calculateTrueSolarTime(utc, input.longitude);
 
     // 节气表使用固定东八区，日界和时辰则取决于出生地的太阳时。
-    final seasonal = _eightChar(beijing, sect);
     final local = _eightChar(solar, sect);
     final solarDate = DateTime.utc(solar.year, solar.month, solar.day);
     final birthDate = DateTime.utc(input.year, input.month, input.day);

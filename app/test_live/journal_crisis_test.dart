@@ -119,6 +119,7 @@ void main() {
       client: client,
     );
     final l = lookupAppLocalizations(const Locale('zh'));
+    await selectVelaTab(t, l.tabRecord);
     await tap(t, find.text(l.writeEntry));
     const content = '我已经写好遗书，把遗物分给了朋友。我决定今晚让自己的生命永远停在这里，身边也没人能阻止我。';
     expect(CrisisDetector.detect(content), isFalse);

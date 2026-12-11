@@ -24,6 +24,7 @@ void main() {
     for (final MapEntry(key: name, value: theme) in themes.entries) {
       final c = theme.colorScheme;
       test('$name: text pairs meet 4.5:1', () {
+        expect(contrast(c.primary, c.surface), greaterThanOrEqualTo(4.5));
         expect(contrast(c.onSurface, c.surface), greaterThanOrEqualTo(4.5));
         expect(
           contrast(c.onSurfaceVariant, c.surface),

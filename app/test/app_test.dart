@@ -11,7 +11,7 @@ Future<void> pumpApp(WidgetTester tester, String locale) async {
 }
 
 void main() {
-  testWidgets('opens on Today and switches tabs', (tester) async {
+  testWidgets('opens on Home and switches tabs', (tester) async {
     await pumpApp(tester, 'en');
 
     expect(
@@ -19,11 +19,11 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Past'));
+    await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();
     expect(find.text('Your entries will appear here.'), findsOneWidget);
 
-    await tester.tap(find.text('Tomorrow'));
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Shuffle again'), findsOneWidget);
   });
@@ -31,13 +31,14 @@ void main() {
   testWidgets('shows Chinese tab labels for zh locale', (tester) async {
     await pumpApp(tester, 'zh');
 
-    expect(find.text('往日'), findsOneWidget);
-    expect(find.text('今日'), findsOneWidget);
-    expect(find.text('明日'), findsOneWidget);
+    expect(find.text('首页'), findsOneWidget);
+    expect(find.text('回顾'), findsOneWidget);
+    expect(find.text('记录'), findsOneWidget);
+    expect(find.text('探索'), findsOneWidget);
   });
   testWidgets('new installation opens onboarding', (tester) async {
     await pumpVela(tester, await openPreferences(isolatedDirectory()));
     expect(find.text('Your birth details'), findsOneWidget);
-    expect(find.text('Today'), findsNothing);
+    expect(find.text('Home'), findsNothing);
   });
 }

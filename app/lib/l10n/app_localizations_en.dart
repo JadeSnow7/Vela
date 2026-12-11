@@ -10,13 +10,187 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get tabPast => 'Past';
+  String get tabHome => 'Home';
 
   @override
-  String get tabToday => 'Today';
+  String get tabRecord => 'Record';
 
   @override
-  String get tabTomorrow => 'Tomorrow';
+  String get tabReview => 'Review';
+
+  @override
+  String get tabExplore => 'Explore';
+
+  @override
+  String get returnHome => 'Return home';
+
+  @override
+  String get arcIntro => 'Explore one concern over four short reflections.';
+
+  @override
+  String get arcStart => 'Start a reflection';
+
+  @override
+  String get arcNew => 'New reflection';
+
+  @override
+  String get arcTopic => 'What’s on your mind?';
+
+  @override
+  String get arcInput => 'What feels important right now?';
+
+  @override
+  String get arcContext => 'Background (optional)';
+
+  @override
+  String get arcSend => 'Submit reflection';
+
+  @override
+  String get arcSending => 'Preparing your reflection…';
+
+  @override
+  String get arcContinue => 'Continue reflection';
+
+  @override
+  String get arcView => 'View reflection';
+
+  @override
+  String get arcJournal => 'Write an observation';
+
+  @override
+  String arcWait(String time) {
+    return 'Continue after $time';
+  }
+
+  @override
+  String get arcStepOne => 'Name the concern';
+
+  @override
+  String get arcStepTwo => 'Notice a situation';
+
+  @override
+  String get arcStepThree => 'Try a small action';
+
+  @override
+  String get arcStepFour => 'Look back';
+
+  @override
+  String get arcPromptTwo => 'What happened in one recent situation?';
+
+  @override
+  String get arcPromptThree => 'What small change would you like to try?';
+
+  @override
+  String get arcPromptFour => 'What did you notice over these days?';
+
+  @override
+  String get arcPrevious => 'A question to revisit';
+
+  @override
+  String get arcArchive => 'Past reflections';
+
+  @override
+  String get arcShelve => 'Set aside';
+
+  @override
+  String get arcShelveAsk => 'Set this reflection aside?';
+
+  @override
+  String get arcShelveNote => 'You can revisit these steps in Review.';
+
+  @override
+  String get arcKeep => 'Keep reflection';
+
+  @override
+  String get arcShelved => 'Set aside';
+
+  @override
+  String get arcCompleted => 'Completed';
+
+  @override
+  String get arcFeedback => 'How do you feel now?';
+
+  @override
+  String get arcClearer => 'Clearer';
+
+  @override
+  String get arcLighter => 'Lighter';
+
+  @override
+  String get arcThinking => 'Still thinking';
+
+  @override
+  String get arcUnhelpful => 'Not helpful';
+
+  @override
+  String get arcNote => 'Add a note (optional)';
+
+  @override
+  String get arcSaveFeedback => 'Send feedback';
+
+  @override
+  String get arcSkip => 'Skip for now';
+
+  @override
+  String get arcJournalSource => 'Journal';
+
+  @override
+  String get arcTurnSource => 'Earlier step';
+
+  @override
+  String get arcProfileSource => 'Profile background';
+
+  @override
+  String get arcOffline => 'Working offline. Saved reflections are available.';
+
+  @override
+  String get arcMissing => 'This reflection is unavailable.';
+
+  @override
+  String get arcSyncError => 'Couldn’t refresh your reflections.';
+
+  @override
+  String get arcCacheError => 'Saved reflections could not be read.';
+
+  @override
+  String get arcInvalid => 'Check your entries and try again.';
+
+  @override
+  String get arcZoneError => 'Check your device time zone.';
+
+  @override
+  String get arcEntitlement => 'Access is required to start this reflection.';
+
+  @override
+  String get arcConflict => 'The reflection changed. Reopen it to continue.';
+
+  @override
+  String get arcBusy => 'This step is processing. Try again shortly.';
+
+  @override
+  String get arcActiveExists => 'Continue your open reflection from Home.';
+
+  @override
+  String get arcLimit => 'Daily limit reached. Try again tomorrow.';
+
+  @override
+  String get arcGenerationError =>
+      'Couldn’t finish this reflection. Try again.';
+
+  @override
+  String get arcReminderTitle => 'Reflection reminder';
+
+  @override
+  String get arcReminderBody => 'Your next step is ready whenever you are.';
+
+  @override
+  String get arcRequired => 'Add your concern and how things feel now.';
+
+  @override
+  String get arcResponse => 'Your observation';
+
+  @override
+  String get arcCare => 'Let’s pause and find some support.';
 
   @override
   String get pastEmpty => 'Your entries will appear here.';
@@ -90,7 +264,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCard => 'Share card';
 
   @override
-  String get startJournal => 'Start journaling';
+  String get enterHome => 'Go to home';
 
   @override
   String get editProfile => 'Edit profile';
@@ -115,6 +289,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailsHeading => 'Chart details';
+
+  @override
+  String get unknownBirthTime => 'I’m unsure of my birth time';
+
+  @override
+  String get threePillars => 'Three pillars';
+
+  @override
+  String get dateOnlyChart =>
+      'Calculated by birth date without a specific birth time.';
 
   @override
   String get pillars => 'Four pillars';
@@ -314,9 +498,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSupport => 'Find support';
-
-  @override
-  String get returnToday => 'Return to Today';
 
   @override
   String get contactError =>
@@ -995,12 +1176,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moonRhythmHeading => 'My rhythm';
-
-  @override
-  String get todayInsightTitle => 'Today\'s insight';
-
-  @override
-  String get todayInsightSubtitle => 'Draw a card for clarity today';
 
   @override
   String moonRhythmPosition(int phase) {

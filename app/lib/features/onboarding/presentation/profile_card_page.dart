@@ -30,7 +30,7 @@ class ProfileCardPage extends ConsumerWidget {
                   alignment: Alignment.centerLeft,
                   child: BackButton(
                     onPressed: () =>
-                        context.canPop() ? context.pop() : context.go('/today'),
+                        context.canPop() ? context.pop() : context.go('/home'),
                   ),
                 ),
                 const SizedBox(height: 16),

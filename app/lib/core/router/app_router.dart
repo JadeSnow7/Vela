@@ -15,12 +15,15 @@ import '../../features/past/past_page.dart';
 import '../../features/tarot/presentation/reading_page.dart';
 import '../../features/tarot/presentation/unlock_page.dart';
 import '../../features/today/today_page.dart';
-import '../../features/tomorrow/tomorrow_page.dart';
+import '../../features/explore/explore_page.dart';
+import '../../features/arc/home_arc_page.dart';
+import '../../features/arc/arc_new_page.dart';
+import '../../features/arc/arc_detail_page.dart';
 import 'home_shell.dart';
 
 final routerProvider = Provider((ref) {
   final router = GoRouter(
-    initialLocation: '/today',
+    initialLocation: '/home',
     redirect: (_, state) {
       final hasProfile = ref.read(userProfileProvider) != null;
       final onboarding = state.uri.path == '/onboarding';
@@ -31,11 +34,16 @@ final routerProvider = Provider((ref) {
       if (hasProfile &&
           onboarding &&
           state.uri.queryParameters['edit'] != '1') {
-        return '/today';
+        return '/home';
       }
       return null;
     },
     routes: [
+      GoRoute(path: '/arc/new', builder: (_, _) => const ArcNewPage()),
+      GoRoute(
+        path: '/arc/:id',
+        builder: (_, state) => ArcDetailPage(state.pathParameters['id']!),
+      ),
       GoRoute(path: '/about', builder: (_, _) => const AboutPage()),
       GoRoute(
         path: '/onboarding',
@@ -86,20 +94,22 @@ final routerProvider = Provider((ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/past', builder: (_, _) => const PastPage()),
+              GoRoute(path: '/home', builder: (_, _) => const HomeArcPage()),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/today', builder: (_, _) => const TodayPage()),
+              GoRoute(path: '/journal', builder: (_, _) => const TodayPage()),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/tomorrow',
-                builder: (_, _) => const TomorrowPage(),
-              ),
+              GoRoute(path: '/review', builder: (_, _) => const PastPage()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/explore', builder: (_, _) => const ExplorePage()),
             ],
           ),
         ],

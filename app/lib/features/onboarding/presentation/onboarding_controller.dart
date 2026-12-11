@@ -18,7 +18,16 @@ class OnboardingController extends Notifier<UserProfile?> {
   Future<void> saveProfile(UserProfile profile) async {
     final first = state == null;
     await ref.read(profileRepositoryProvider).save(profile);
-    if (first) unawaited(ref.read(velaAnalyticsProvider).onboardingCompleted());
+    if (first) {
+      unawaited(
+        ref
+            .read(velaAnalyticsProvider)
+            .onboardingCompleted(
+              birthTimeKnown: profile.hasBirthTime,
+              hasSelfContext: profile.realityAnswers.isNotEmpty,
+            ),
+      );
+    }
     state = profile;
   }
 

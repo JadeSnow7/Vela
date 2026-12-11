@@ -61,7 +61,7 @@ export async function buildContext(
   );
   const [turns, recent, semantic, profiles] = await Promise.all([
     db.db(
-      "arc_touchpoints?select=id,user_input,local_date&crisis_triggered=is.false&arc_id=eq." +
+      "arc_touchpoints?select=id,step_number,user_input,local_date,ai_payload&crisis_triggered=is.false&arc_id=eq." +
         arcId + "&step_number=lt." + step + "&order=step_number.asc",
     ),
     db.db(
@@ -74,6 +74,12 @@ export async function buildContext(
     ),
   ]);
   const candidates: Candidate[] = [];
+  const previousPrompts: {
+    step: number;
+    dateKey: string;
+    question: string | null;
+    suggestedAction: string | null;
+  }[] = [];
   for (const turn of turns) {
     candidates.push({
       refId: "arc_turn:" + turn.id,
@@ -81,6 +87,20 @@ export async function buildContext(
       dateKey: turn.local_date,
       excerpt: clip(turn.user_input),
     });
+    const question = typeof turn.ai_payload?.question === "string"
+      ? turn.ai_payload.question
+      : null;
+    const suggestedAction = typeof turn.ai_payload?.suggestedAction === "string"
+      ? turn.ai_payload.suggestedAction
+      : null;
+    if (question || suggestedAction) {
+      previousPrompts.push({
+        step: turn.step_number,
+        dateKey: turn.local_date,
+        question,
+        suggestedAction,
+      });
+    }
   }
   const seen = new Set<string>();
   const newJournalIds: string[] = [];
@@ -123,6 +143,7 @@ export async function buildContext(
     selfContext: arc.self_context,
     timeZoneId: arc.time_zone_id,
     candidates,
+    previousPrompts,
     newJournalIds,
     limitedContext,
   };

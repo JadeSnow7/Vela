@@ -76,8 +76,8 @@ export async function cleanup() {
 
 // Index a live test journal verbatim so the Flutter test spends only one chat call.
 export async function indexOriginal(owner, id) {
-  const { JournalBackend } = await import(
-    "../functions/journal-feedback/backend.ts"
+  const { MeteredModels } = await import(
+    "../functions/_shared/metered_models.ts"
   );
   const privileged = {
     session: status.SERVICE_ROLE_KEY,
@@ -90,7 +90,7 @@ export async function indexOriginal(owner, id) {
     ),
     privileged,
   );
-  const vector = await new JournalBackend(key, owner).vector(row.content);
+  const vector = await new MeteredModels(key, owner).vector(row.content);
   await api(table("rpc/save_journal_memory"), {
     ...privileged,
     method: "POST",

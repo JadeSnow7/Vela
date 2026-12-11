@@ -1,5 +1,5 @@
 import { key, session } from "../_shared/session.ts";
-import { HttpError } from "../journal-feedback/backend.ts";
+import { HttpError } from "../_shared/http_error.ts";
 
 import { createAppleClientSecret, revokeAppleAuthorization } from "./apple.ts";
 

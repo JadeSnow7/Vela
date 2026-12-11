@@ -8,7 +8,7 @@ import {
   object,
   reservation,
 } from "../_shared/reflection.ts";
-import { JournalBackend } from "../journal-feedback/backend.ts";
+import { MeteredModels } from "../_shared/metered_models.ts";
 function dateKey(raw: unknown) {
   const s = raw;
   if (
@@ -142,7 +142,7 @@ endpoint((raw) => {
         memory_summary: line(v.memory_summary),
       };
     });
-    const embedding = await new JournalBackend(db.key, db.owner).vector(
+    const embedding = await new MeteredModels(db.key, db.owner).vector(
       report.memory_summary,
       false,
       "weekly_report_embedding",

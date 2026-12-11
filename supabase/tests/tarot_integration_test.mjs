@@ -3,9 +3,8 @@ import { api, cleanup, key, signup, status, table } from "./local_stack.mjs";
 import { TarotBackend } from "../functions/tarot-deep-reading/backend.ts";
 import {
   cost,
-  deepModel,
   primary,
-} from "../functions/journal-feedback/providers.ts";
+} from "../functions/_shared/providers.ts";
 const admin = {
   session: status.SERVICE_ROLE_KEY,
   headers: { apikey: status.SERVICE_ROLE_KEY },
@@ -109,16 +108,16 @@ try {
     });
     assert.equal(crisis.crisisTriggered, true);
     assert.equal(crisis.entitlements.free_deep_readings_remaining, 2);
-    const fallback = await new TarotBackend(key, b.id, "Bearer " + b.session)
+    const noMemory = await new TarotBackend(key, b.id, "Bearer " + b.session)
       .generate(
         { ...input, readingId: crypto.randomUUID(), locale: "en" },
         primary,
       );
     assert.ok(
-      fallback.reading.noMemoryNote &&
-        fallback.reading.optionalAction.split(/\s+/).length <= 14,
+      noMemory.reading.noMemoryNote &&
+        noMemory.reading.optionalAction.split(/\s+/).length <= 14,
     );
-    assert.deepEqual(fallback.reading.citations, []);
+    assert.deepEqual(noMemory.reading.citations, []);
     const logs = async (session) =>
       api(
         table(
@@ -132,11 +131,12 @@ try {
       usage.filter((r) => r.feature === "tarot_deep_reading").map((r) =>
         r.model
       ),
-      [deepModel, primary],
+      [primary, primary],
     );
     assert.ok(
       usage.every((r) =>
         r.status === "success" && r.input_tokens > 0 &&
+        (r.feature !== "tarot_deep_reading" || r.output_tokens > 0) &&
         Math.abs(
             Number(r.estimated_cost_usd) -
               cost(r.model, { input: r.input_tokens, output: r.output_tokens }),
@@ -148,8 +148,8 @@ try {
     rpc(status.SERVICE_ROLE_KEY, "reserve_deep_reading_call", {
       owner_id: id,
       daily_limit: 20,
-      chat_provider: "google",
-      chat_model: deepModel,
+      chat_provider: "openai",
+      chat_model: primary,
     });
   const before = (await ent()).free_deep_readings_remaining;
   const hold = await reserve();

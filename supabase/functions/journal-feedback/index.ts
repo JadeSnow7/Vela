@@ -1,4 +1,5 @@
-import { HttpError, JournalBackend } from "./backend.ts";
+import { HttpError } from "../_shared/http_error.ts";
+import { JournalBackend } from "./backend.ts";
 import { parseInput } from "./contract.ts";
 
 import { key, session } from "../_shared/session.ts";

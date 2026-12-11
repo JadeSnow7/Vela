@@ -1,12 +1,13 @@
 import { Database } from "../_shared/database.ts";
-import { HttpError, JournalBackend } from "../journal-feedback/backend.ts";
-import { detectsCrisis } from "../journal-feedback/crisis.ts";
+import { HttpError } from "../_shared/http_error.ts";
+import { MeteredModels } from "../_shared/metered_models.ts";
+import { detectsCrisis } from "../_shared/crisis.ts";
 import {
   chatJson,
   cost,
   deepModel,
   primary,
-} from "../journal-feedback/providers.ts";
+} from "../_shared/providers.ts";
 import { type Citation, type Input, parseReading, prompt } from "./contract.ts";
 
 export class TarotBackend extends Database {
@@ -18,7 +19,7 @@ export class TarotBackend extends Database {
     const query = input.question.trim() ||
       [input.vision90Days, ...input.cards.map((c) => c.slot + " " + c.cardId)]
         .filter(Boolean).join(" ");
-    const vector = await new JournalBackend(this.key, this.owner).vector(
+    const vector = await new MeteredModels(this.key, this.owner).vector(
       query,
       true,
     );
@@ -47,7 +48,7 @@ export class TarotBackend extends Database {
   }
   async generate(
     input: Input,
-    firstModel: typeof deepModel | typeof primary = deepModel,
+    firstModel: typeof deepModel | typeof primary = primary,
   ) {
     const entitlements = () => this.db("rpc/get_my_entitlements", "POST", {});
     const answer = async (reading: unknown, crisisTriggered: boolean) => ({
@@ -81,8 +82,8 @@ export class TarotBackend extends Database {
       const candidates = await this.candidates(input);
       const data = JSON.stringify({ ...input, journals: candidates });
       const models = firstModel === primary
-        ? [primary] as const
-        : [deepModel, primary] as const;
+        ? [primary, deepModel] as const
+        : [deepModel] as const;
       for (const model of models) {
         const usage = { input: 0, output: 0 };
         let failure: unknown;
@@ -102,7 +103,7 @@ export class TarotBackend extends Database {
           output_tokens: usage.output,
           estimated_cost_usd: cost(model, usage),
         };
-        if (failure && model === deepModel) {
+        if (failure && model === primary) {
           await this.db("ai_usage_logs", "POST", {
             ...metrics,
             user_id: this.owner,

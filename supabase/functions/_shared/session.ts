@@ -1,4 +1,4 @@
-import { HttpError } from "../journal-feedback/backend.ts";
+import { HttpError } from "./http_error.ts";
 export function key(name: string) {
   const value = Deno.env.get(name);
   if (!value) throw new Error("Missing configuration: " + name);

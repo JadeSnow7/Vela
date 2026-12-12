@@ -474,12 +474,18 @@ jobs:
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
           apk=app/build/app/outputs/flutter-apk/app-release.apk
           "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apk-verification.log"
-          actual=$(awk '/Signer #1 certificate SHA-256 digest:/ {print $NF}' "$RUNNER_TEMP/apk-verification.log")
+          actual=$(awk '/certificate SHA-256 digest:/ {print $NF}' "$RUNNER_TEMP/apk-verification.log" | sort -u)
           expected=$(keytool -J-Duser.language=en -J-Duser.country=US -exportcert \
             -keystore "$RUNNER_TEMP/upload-keystore.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD \
             -alias "$ANDROID_KEY_ALIAS" | sha256sum | cut -d ' ' -f 1)
-          test -n "$actual"
-          test "$actual" = "$expected"
+          if [[ -z "$actual" ]]; then
+            echo "::error::APK verification returned no signing certificate SHA-256 digest"
+            exit 1
+          fi
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::APK signing certificate does not match the configured upload certificate"
+            exit 1
+          fi
           unzip -tq "$apk"
           "$tools/zipalign" -c -P 16 4 "$apk"
           mkdir release

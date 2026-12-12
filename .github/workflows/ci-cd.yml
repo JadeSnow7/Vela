@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+    tags: ['v[0-9]*']
   workflow_dispatch:
     inputs:
       deploy_supabase:
@@ -40,6 +41,7 @@ jobs:
       deploy_supabase: ${{ steps.paths.outputs.deploy_supabase }}
       deploy_ios: ${{ steps.paths.outputs.deploy_ios }}
       build_android: ${{ steps.paths.outputs.build_android }}
+      publish_release: ${{ steps.paths.outputs.publish_release }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +50,7 @@ jobs:
         name: Select checks and deployments
         env:
           BEFORE_SHA: ${{ github.event.before }}
+          TAG_DELETED: ${{ github.event.deleted }}
           REQUEST_IOS: ${{ inputs.deploy_ios }}
           REQUEST_ANDROID: ${{ inputs.build_android }}
           REQUEST_SUPABASE: ${{ inputs.deploy_supabase }}
@@ -58,6 +61,7 @@ jobs:
           ios=false
           android=false
           backend=false
+          release=false
           changed="$RUNNER_TEMP/vela-paths"
           case "$GITHUB_EVENT_NAME" in
             pull_request)
@@ -65,7 +69,16 @@ jobs:
               workflow=true
               ;;
             push)
-              if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
+              if [[ "$TAG_DELETED" == true ]]; then
+                :
+              elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+                if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                  echo "::error::Release tags must use vMAJOR.MINOR.PATCH"
+                  exit 1
+                fi
+                android=true
+                release=true
+              elif [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
                 app=true
                 supabase=true
                 git ls-tree -r --name-only -z "$GITHUB_SHA" > "$changed"
@@ -104,6 +117,7 @@ jobs:
             echo "deploy_supabase=$backend"
             echo "deploy_ios=$ios"
             echo "build_android=$android"
+            echo "publish_release=$release"
           } >> "$GITHUB_OUTPUT"
 
   flutter-ci:
@@ -341,8 +355,8 @@ jobs:
           if [[ -f "$keychain" ]]; then security delete-keychain "$keychain"; fi
 
   build-android-release:
-    needs: [detect-changes, flutter-ci]
-    if: always() && needs.detect-changes.outputs.build_android == 'true' && (needs.flutter-ci.result == 'success' || needs.flutter-ci.result == 'skipped')
+    needs: [detect-changes, flutter-ci, android-ci]
+    if: always() && needs.detect-changes.outputs.build_android == 'true' && (needs.flutter-ci.result == 'success' || needs.flutter-ci.result == 'skipped') && (needs.android-ci.result == 'success' || needs.android-ci.result == 'skipped')
     runs-on: ubuntu-latest
     concurrency: { group: build-android-release, cancel-in-progress: false }
     steps:
@@ -421,6 +435,18 @@ jobs:
           flutter pub get
           flutter build appbundle --release --build-number="$BUILD_NUMBER" \
             --dart-define-from-file="$RUNNER_TEMP/dart-defines.json"
+      - name: Build release APK
+        if: needs.detect-changes.outputs.publish_release == 'true'
+        working-directory: app
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          source_version=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)
+          if [[ "$version" != "$source_version" ]]; then
+            echo "::error::Tag version must match app/pubspec.yaml"
+            exit 1
+          fi
+          flutter build apk --release --build-number="$BUILD_NUMBER" \
+            --dart-define-from-file="$RUNNER_TEMP/dart-defines.json"
       - name: Verify bundle integrity and upload signature
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -439,6 +465,55 @@ jobs:
           path: app/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
+      - name: Verify and package release APK
+        if: needs.detect-changes.outputs.publish_release == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          apk=app/build/app/outputs/flutter-apk/app-release.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apk-verification.log"
+          actual=$(awk '/Signer #1 certificate SHA-256 digest:/ {print $NF}' "$RUNNER_TEMP/apk-verification.log")
+          expected=$(keytool -J-Duser.language=en -J-Duser.country=US -exportcert \
+            -keystore "$RUNNER_TEMP/upload-keystore.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -alias "$ANDROID_KEY_ALIAS" | sha256sum | cut -d ' ' -f 1)
+          test -n "$actual"
+          test "$actual" = "$expected"
+          unzip -tq "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          mkdir release
+          cp "$apk" release/Vela.apk
+          cd release
+          sha256sum Vela.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: needs.detect-changes.outputs.publish_release == 'true'
+        with:
+          name: vela-android-release-apk
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
       - name: Remove Android signing material and build inputs
         if: always()
         run: rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/dart-defines.json" app/android/key.properties
+
+  publish-android-release:
+    needs: [detect-changes, build-android-release]
+    if: needs.detect-changes.outputs.publish_release == 'true'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    concurrency: { group: 'release-${{ github.ref }}', cancel-in-progress: false }
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vela-android-release-apk
+          path: release
+      - name: Publish GitHub Release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" Vela.apk SHA256SUMS.txt \
+            --verify-tag --title "Vela $GITHUB_REF_NAME" --generate-notes

@@ -11,6 +11,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'account_service.dart';
+import 'account_otp.dart';
+import 'account_otp_dialog.dart';
 
 // Navigation, Arc drafts, and file repositories all belong to the signed-in identity.
 void _reloadAccount(ProviderContainer container) {
@@ -78,6 +80,28 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
           recovering && !service.needsHydration) {
         _reloadAccount(container);
       }
+    }
+  }
+
+  Future<void> openOtp(AccountOtpChannel channel, {required bool bind}) async {
+    final service = ref.read(accountServiceProvider);
+    final owner = service.client?.auth.currentUser?.id;
+    if (owner == null || (!bind && !await confirmSwitch()) || !mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AccountOtpDialog(
+        service: service,
+        channel: channel,
+        bind: bind,
+        owner: owner,
+      ),
+    );
+    if (owner != service.client?.auth.currentUser?.id) {
+      _reloadAccount(container);
+    } else if (mounted) {
+      setState(() {});
     }
   }
 
@@ -183,6 +207,8 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
                     if (linked.contains('apple')) 'Apple',
                     if (linked.contains('google')) 'Google',
                     if (user.email?.isNotEmpty == true) user.email!,
+                    if (user.phone?.isNotEmpty == true)
+                      '+${user.phone!.replaceFirst(RegExp(r'^\+'), '')}',
                   ].join(' · '),
           ),
         if (service.needsHydration) ...[
@@ -211,6 +237,26 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
                     : l.googleSignIn,
               ),
             ),
+          for (final channel in AccountOtpChannel.values)
+            if (channel.enabled && user != null) ...[
+              if (channel.contact(user)?.isNotEmpty != true)
+                OutlinedButton(
+                  onPressed: busy ? null : () => openOtp(channel, bind: true),
+                  child: Text(
+                    channel == AccountOtpChannel.email
+                        ? l.otpBindEmail
+                        : l.otpBindPhone,
+                  ),
+                ),
+              OutlinedButton(
+                onPressed: busy ? null : () => openOtp(channel, bind: false),
+                child: Text(
+                  channel == AccountOtpChannel.email
+                      ? l.otpEmailLogin
+                      : l.otpPhoneLogin,
+                ),
+              ),
+            ],
         ],
         if (!guest)
           TextButton(

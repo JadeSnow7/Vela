@@ -1511,7 +1511,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Vela stores your birth details, answers about your situation and 90-day vision to build your profile. It keeps the journals, mood tags, cards, questions, conversations and actions you choose to save. Dictation uses system speech recognition. Your reminder time is stored on this device.'**
+  /// **'Vela stores your birth details, answers about your situation and 90-day vision to build your profile. It keeps the journals, mood tags, cards, questions, conversations and actions you choose to save. Dictation uses system speech recognition. Your reminder time is stored on this device. If you link a contact, Vela uses it to send codes and recover your account.'**
   String get privacyDataBody;
 
   /// No description provided for @privacyServiceHeading.
@@ -1837,6 +1837,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, one{1 year} other{{n} years}}'**
   String storeYears(int n);
+
+  /// No description provided for @otpBindEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Link email'**
+  String get otpBindEmail;
+
+  /// No description provided for @otpBindPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Link phone'**
+  String get otpBindPhone;
+
+  /// No description provided for @otpEmailLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get otpEmailLogin;
+
+  /// No description provided for @otpPhoneLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with phone'**
+  String get otpPhoneLogin;
+
+  /// No description provided for @otpEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get otpEmail;
+
+  /// No description provided for @otpPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get otpPhone;
+
+  /// No description provided for @otpCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-digit code'**
+  String get otpCode;
+
+  /// No description provided for @otpBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Change or resend'**
+  String get otpBack;
+
+  /// No description provided for @otpVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify code'**
+  String get otpVerify;
+
+  /// No description provided for @otpSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get otpSend;
+
+  /// No description provided for @otpInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the format and try again.'**
+  String get otpInvalid;
+
+  /// No description provided for @otpSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send a code. Check the address or number, then try again.'**
+  String get otpSendFailed;
+
+  /// No description provided for @otpVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the code. Check it or request a new one.'**
+  String get otpVerifyFailed;
 }
 
 class _AppLocalizationsDelegate

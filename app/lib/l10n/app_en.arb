@@ -350,7 +350,7 @@
   "exportFailed": "Export failed. Try exporting again.",
   "localExportNotice": "Cloud unavailable. This export contains the records available on this device.",
   "privacyDataHeading": "What Vela stores",
-  "privacyDataBody": "Vela stores your birth details, answers about your situation and 90-day vision to build your profile. It keeps the journals, mood tags, cards, questions, conversations and actions you choose to save. Dictation uses system speech recognition. Your reminder time is stored on this device.",
+  "privacyDataBody": "Vela stores your birth details, answers about your situation and 90-day vision to build your profile. It keeps the journals, mood tags, cards, questions, conversations and actions you choose to save. Dictation uses system speech recognition. Your reminder time is stored on this device. If you link a contact, Vela uses it to send codes and recover your account.",
   "privacyServiceHeading": "How services use data",
   "privacyServiceBody": "When cloud features are connected, Supabase hosts your account and synced records. Vela sends relevant text and selected memories to OpenAI or Google to generate feedback, readings and reports. Model usage and estimated cost are recorded by account. RevenueCat purchase events update credits and subscriptions. When analytics is enabled, PostHog receives an identifier and activity such as feature use, counts, and whether a safety screen was triggered. Analytics excludes journal text, birth details, personal answers and questions.",
   "privacyProtectionHeading": "How records are protected",
@@ -412,5 +412,18 @@
   "storeMonths": "{n, plural, one{1 month} other{{n} months}}",
   "@storeMonths": {"placeholders": {"n": {"type": "int"}}},
   "storeYears": "{n, plural, one{1 year} other{{n} years}}",
-  "@storeYears": {"placeholders": {"n": {"type": "int"}}}
+  "@storeYears": {"placeholders": {"n": {"type": "int"}}},
+  "otpBindEmail": "Link email",
+  "otpBindPhone": "Link phone",
+  "otpEmailLogin": "Sign in with email",
+  "otpPhoneLogin": "Sign in with phone",
+  "otpEmail": "Email address",
+  "otpPhone": "Phone number",
+  "otpCode": "Six-digit code",
+  "otpBack": "Change or resend",
+  "otpVerify": "Verify code",
+  "otpSend": "Send code",
+  "otpInvalid": "Check the format and try again.",
+  "otpSendFailed": "Could not send a code. Check the address or number, then try again.",
+  "otpVerifyFailed": "Could not verify the code. Check it or request a new one."
 }

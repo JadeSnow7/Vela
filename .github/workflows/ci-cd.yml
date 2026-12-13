@@ -228,6 +228,8 @@ jobs:
           REVENUECAT_APPLE_API_KEY: ${{ secrets.REVENUECAT_APPLE_API_KEY }}
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          VELA_EMAIL_OTP: ${{ vars.VELA_EMAIL_OTP }}
+          VELA_PHONE_OTP: ${{ vars.VELA_PHONE_OTP }}
           PRIVACY_POLICY_URL: ${{ secrets.PRIVACY_POLICY_URL }}
           TERMS_OF_USE_URL: ${{ secrets.TERMS_OF_USE_URL }}
         run: |
@@ -239,7 +241,7 @@ jobs:
 
           defines = ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GOOGLE_IOS_CLIENT_ID",
                      "GOOGLE_WEB_CLIENT_ID", "REVENUECAT_APPLE_API_KEY")
-          optional = ("POSTHOG_API_KEY", "POSTHOG_HOST", "PRIVACY_POLICY_URL", "TERMS_OF_USE_URL")
+          optional = ("POSTHOG_API_KEY", "POSTHOG_HOST", "PRIVACY_POLICY_URL", "TERMS_OF_USE_URL", "VELA_EMAIL_OTP", "VELA_PHONE_OTP")
           signing = ("APPLE_DIST_CERT_P12_BASE64", "APPLE_DIST_CERT_PASSWORD",
                      "APPLE_PROVISIONING_PROFILE_BASE64", "ASC_KEY_ID", "ASC_ISSUER_ID",
                      "ASC_PRIVATE_KEY_BASE64")
@@ -386,6 +388,8 @@ jobs:
           REVENUECAT_GOOGLE_API_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          VELA_EMAIL_OTP: ${{ vars.VELA_EMAIL_OTP }}
+          VELA_PHONE_OTP: ${{ vars.VELA_PHONE_OTP }}
           PRIVACY_POLICY_URL: ${{ secrets.PRIVACY_POLICY_URL }}
           TERMS_OF_USE_URL: ${{ secrets.TERMS_OF_USE_URL }}
         run: |
@@ -405,7 +409,7 @@ jobs:
           signing = ("ANDROID_KEYSTORE_BASE64", "ANDROID_KEYSTORE_PASSWORD",
                      "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")
           defines = ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GOOGLE_WEB_CLIENT_ID", "REVENUECAT_GOOGLE_API_KEY")
-          optional = ("POSTHOG_API_KEY", "POSTHOG_HOST", "PRIVACY_POLICY_URL", "TERMS_OF_USE_URL")
+          optional = ("POSTHOG_API_KEY", "POSTHOG_HOST", "PRIVACY_POLICY_URL", "TERMS_OF_USE_URL", "VELA_EMAIL_OTP", "VELA_PHONE_OTP")
           missing = [key for key in (*signing, *defines) if not os.environ.get(key)]
           if missing:
               raise SystemExit("Missing secrets: " + ", ".join(missing))

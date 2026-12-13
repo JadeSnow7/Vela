@@ -235,7 +235,7 @@
   "exportFailed": "导出失败，请重新导出。",
   "localExportNotice": "云端暂不可用，本次导出包含本机可用记录。",
   "privacyDataHeading": "保存哪些数据",
-  "privacyDataBody": "Vela 保存出生资料、现实处境回答和 90 天愿景，用来建立个人档案。你选择保存的日记、情绪标签、抽牌、问题、追问和行动构成个人记录。语音输入使用系统听写，提醒时间保存在本机。",
+  "privacyDataBody": "Vela 保存出生资料、现实处境回答和 90 天愿景，用来建立个人档案。你选择保存的日记、情绪标签、抽牌、问题、追问和行动构成个人记录。语音输入使用系统听写，提醒时间保存在本机。绑定的邮箱或手机号用于接收验证码和找回账号。",
   "privacyServiceHeading": "服务如何使用数据",
   "privacyServiceBody": "启用云端功能后，Supabase 保存账号和同步记录。Vela 将相关文字和选取的记忆发送给 OpenAI 或 Google，用于生成反馈、推演和周报，并按账号记录模型用量和估算费用。RevenueCat 的购买通知用于更新次数和订阅。启用使用统计时，PostHog 会收到标识符及功能使用、次数、是否触发危机关怀等信息。统计不含日记正文、出生资料、处境回答和私人问题。",
   "privacyProtectionHeading": "记录如何受到保护",
@@ -289,5 +289,18 @@
   "storeDays": "{n} 天",
   "storeWeeks": "{n} 周",
   "storeMonths": "{n} 个月",
-  "storeYears": "{n} 年"
+  "storeYears": "{n} 年",
+  "otpBindEmail": "绑定邮箱",
+  "otpBindPhone": "绑定手机",
+  "otpEmailLogin": "用邮箱登录",
+  "otpPhoneLogin": "用手机登录",
+  "otpEmail": "邮箱地址",
+  "otpPhone": "手机号码",
+  "otpCode": "六位验证码",
+  "otpBack": "更改或重发",
+  "otpVerify": "验证",
+  "otpSend": "发送验证码",
+  "otpInvalid": "请检查格式后重试。",
+  "otpSendFailed": "暂未发送验证码，请核对邮箱或手机号后重试。",
+  "otpVerifyFailed": "验证码未通过，请核对或重新获取。"
 }

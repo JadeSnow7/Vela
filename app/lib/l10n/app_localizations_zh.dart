@@ -1079,7 +1079,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'Vela 保存出生资料、现实处境回答和 90 天愿景，用来建立个人档案。你选择保存的日记、情绪标签、抽牌、问题、追问和行动构成个人记录。语音输入使用系统听写，提醒时间保存在本机。';
+      'Vela 保存出生资料、现实处境回答和 90 天愿景，用来建立个人档案。你选择保存的日记、情绪标签、抽牌、问题、追问和行动构成个人记录。语音输入使用系统听写，提醒时间保存在本机。绑定的邮箱或手机号用于接收验证码和找回账号。';
 
   @override
   String get privacyServiceHeading => '服务如何使用数据';
@@ -1263,4 +1263,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String storeYears(int n) {
     return '$n 年';
   }
+
+  @override
+  String get otpBindEmail => '绑定邮箱';
+
+  @override
+  String get otpBindPhone => '绑定手机';
+
+  @override
+  String get otpEmailLogin => '用邮箱登录';
+
+  @override
+  String get otpPhoneLogin => '用手机登录';
+
+  @override
+  String get otpEmail => '邮箱地址';
+
+  @override
+  String get otpPhone => '手机号码';
+
+  @override
+  String get otpCode => '六位验证码';
+
+  @override
+  String get otpBack => '更改或重发';
+
+  @override
+  String get otpVerify => '验证';
+
+  @override
+  String get otpSend => '发送验证码';
+
+  @override
+  String get otpInvalid => '请检查格式后重试。';
+
+  @override
+  String get otpSendFailed => '暂未发送验证码，请核对邮箱或手机号后重试。';
+
+  @override
+  String get otpVerifyFailed => '验证码未通过，请核对或重新获取。';
 }

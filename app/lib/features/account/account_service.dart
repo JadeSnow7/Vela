@@ -13,6 +13,7 @@ import '../billing/billing_service.dart';
 import '../arc/arc_repository.dart';
 import '../arc/arc_reminder_service.dart';
 import 'native_credentials.dart';
+import 'account_otp.dart';
 import '../../core/supabase/vela_supabase.dart';
 import '../journal/data/journal_repository.dart';
 import '../journal/data/morning_reminder_service.dart';
@@ -130,6 +131,73 @@ class AccountService {
     }
     unawaited(analytics?.accountLinked(provider.name));
     await BillingService.syncUser(owner);
+  }
+
+  Future<void> requestOtp(
+    AccountOtpChannel channel,
+    String contact, {
+    required bool bind,
+    required String owner,
+  }) async {
+    final auth = client!.auth;
+    final current = auth.currentUser;
+    if (current?.id != owner) throw StateError('Account changed');
+    final email = channel == AccountOtpChannel.email ? contact : null;
+    final phone = channel == AccountOtpChannel.phone ? contact : null;
+    if (bind) {
+      if (channel.contact(current)?.isNotEmpty == true) {
+        throw StateError('Contact is already set');
+      }
+      await auth.updateUser(UserAttributes(email: email, phone: phone));
+    } else {
+      await auth.signInWithOtp(
+        email: email,
+        phone: phone,
+        shouldCreateUser: false,
+      );
+    }
+  }
+
+  Future<void> confirmOtp(
+    AccountOtpChannel channel,
+    String contact,
+    String code, {
+    required bool bind,
+    required String owner,
+  }) async {
+    final auth = client!.auth;
+    if (auth.currentUser?.id != owner) throw StateError('Account changed');
+    if (!bind && !await prefs.setString('account.switchFrom', owner)) {
+      throw StateError('Could not record account switch');
+    }
+    try {
+      final result = await auth.verifyOTP(
+        email: channel == AccountOtpChannel.email ? contact : null,
+        phone: channel == AccountOtpChannel.phone ? contact : null,
+        token: code,
+        type: channel.type(bind: bind),
+      );
+      final user = result.user;
+      if (result.session == null ||
+          user == null ||
+          !channel.verified(user, contact) ||
+          (bind && user.id != owner)) {
+        throw StateError('Contact was not verified');
+      }
+    } catch (_) {
+      if (!bind && auth.currentUser?.id == owner) {
+        await prefs.remove('account.switchFrom');
+      }
+      rethrow;
+    }
+    if (bind) {
+      unawaited(analytics?.accountLinked(channel.name));
+      await BillingService.syncUser(owner);
+    } else if (needsHydration) {
+      await hydrateAccount();
+    } else {
+      await prefs.remove('account.switchFrom');
+    }
   }
 
   Future<void> signOut() async {

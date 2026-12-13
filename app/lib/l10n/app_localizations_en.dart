@@ -1123,7 +1123,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'Vela stores your birth details, answers about your situation and 90-day vision to build your profile. It keeps the journals, mood tags, cards, questions, conversations and actions you choose to save. Dictation uses system speech recognition. Your reminder time is stored on this device.';
+      'Vela stores your birth details, answers about your situation and 90-day vision to build your profile. It keeps the journals, mood tags, cards, questions, conversations and actions you choose to save. Dictation uses system speech recognition. Your reminder time is stored on this device. If you link a contact, Vela uses it to send codes and recover your account.';
 
   @override
   String get privacyServiceHeading => 'How services use data';
@@ -1346,4 +1346,45 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get otpBindEmail => 'Link email';
+
+  @override
+  String get otpBindPhone => 'Link phone';
+
+  @override
+  String get otpEmailLogin => 'Sign in with email';
+
+  @override
+  String get otpPhoneLogin => 'Sign in with phone';
+
+  @override
+  String get otpEmail => 'Email address';
+
+  @override
+  String get otpPhone => 'Phone number';
+
+  @override
+  String get otpCode => 'Six-digit code';
+
+  @override
+  String get otpBack => 'Change or resend';
+
+  @override
+  String get otpVerify => 'Verify code';
+
+  @override
+  String get otpSend => 'Send code';
+
+  @override
+  String get otpInvalid => 'Check the format and try again.';
+
+  @override
+  String get otpSendFailed =>
+      'Could not send a code. Check the address or number, then try again.';
+
+  @override
+  String get otpVerifyFailed =>
+      'Could not verify the code. Check it or request a new one.';
 }

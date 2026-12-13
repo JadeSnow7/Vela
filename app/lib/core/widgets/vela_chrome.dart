@@ -84,23 +84,11 @@ class VelaPageBackdrop extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final dark = colors.brightness == Brightness.dark;
     final style = visuals.backdropStyle;
-    // Enlarged dates can extend into the illustration's right-hand margin.
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
     Widget art(String path, double opacity, {BoxFit fit = BoxFit.contain}) =>
         Opacity(
           opacity: largeText ? opacity * .24 : opacity,
           child: Image.asset(path, fit: fit, alignment: Alignment.topCenter),
-        );
-    Widget fade(Widget child, Alignment begin, Alignment end, double stop) =>
-        ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (bounds) => LinearGradient(
-            begin: begin,
-            end: end,
-            colors: const [Colors.transparent, Colors.white],
-            stops: [0, stop],
-          ).createShader(bounds),
-          child: child,
         );
 
     return IgnorePointer(
@@ -129,71 +117,108 @@ class VelaPageBackdrop extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
             ],
-            if (showHeader) ...[
-              if (style == VelaBackdropStyle.paperMountain ||
-                  style == VelaBackdropStyle.moonlightBotanical ||
-                  (style == VelaBackdropStyle.starryArch && !dark))
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 220,
-                  child: art(
-                    VelaAssets.bgPaperMountainHeader,
-                    style == VelaBackdropStyle.paperMountain
-                        ? (dark ? .16 : .65)
-                        : (dark ? .08 : .18),
-                    fit: BoxFit.cover,
-                  ),
+            if (showHeader) const VelaPageHeader(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class VelaPageHeader extends StatelessWidget {
+  const VelaPageHeader({super.key, this.opacity = 1});
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    final visuals = VelaThemeVisuals.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final style = visuals.backdropStyle;
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
+    Widget art(String path, double strength, {BoxFit fit = BoxFit.contain}) =>
+        Opacity(
+          opacity: strength * opacity * (largeText ? .24 : 1),
+          child: Image.asset(path, fit: fit, alignment: Alignment.topCenter),
+        );
+    Widget fade(Widget child, Alignment begin, Alignment end, double stop) =>
+        ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (bounds) => LinearGradient(
+            begin: begin,
+            end: end,
+            colors: const [Colors.transparent, Colors.white],
+            stops: [0, stop],
+          ).createShader(bounds),
+          child: child,
+        );
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (style == VelaBackdropStyle.paperMountain ||
+                style == VelaBackdropStyle.moonlightBotanical ||
+                (style == VelaBackdropStyle.starryArch && !dark))
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 220,
+                child: art(
+                  VelaAssets.bgPaperMountainHeader,
+                  style == VelaBackdropStyle.paperMountain
+                      ? (dark ? .16 : .65)
+                      : (dark ? .08 : .18),
+                  fit: BoxFit.cover,
                 ),
-              if (style == VelaBackdropStyle.starryArch && dark)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 245,
-                  child: fade(
-                    art(VelaAssets.starryArchMoonHeader, 1, fit: BoxFit.cover),
+              ),
+            if (style == VelaBackdropStyle.starryArch && dark)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 245,
+                child: fade(
+                  art(VelaAssets.starryArchMoonHeader, 1, fit: BoxFit.cover),
+                  Alignment.centerLeft,
+                  Alignment.centerRight,
+                  .8,
+                ),
+              ),
+            if (style == VelaBackdropStyle.moonlightBotanical)
+              Positioned(
+                top: 12,
+                right: -16,
+                width: 168,
+                child: art(
+                  VelaAssets.moonlightBotanicalBranch,
+                  dark ? .32 : .85,
+                ),
+              ),
+            if (style == VelaBackdropStyle.gardenGreenhouse)
+              Positioned(
+                top: 0,
+                right: -18,
+                width: 215,
+                child: fade(
+                  fade(
+                    art(VelaAssets.gardenGreenhouseHeader, dark ? .28 : .85),
                     Alignment.centerLeft,
                     Alignment.centerRight,
-                    .8,
+                    .55,
                   ),
+                  Alignment.bottomCenter,
+                  Alignment.topCenter,
+                  .32,
                 ),
-              if (style == VelaBackdropStyle.moonlightBotanical)
-                Positioned(
-                  top: 12,
-                  right: -16,
-                  width: 168,
-                  child: art(
-                    VelaAssets.moonlightBotanicalBranch,
-                    dark ? .32 : .85,
-                  ),
-                ),
-              if (style == VelaBackdropStyle.gardenGreenhouse)
-                Positioned(
-                  top: 0,
-                  right: -18,
-                  width: 215,
-                  child: fade(
-                    fade(
-                      art(VelaAssets.gardenGreenhouseHeader, dark ? .28 : .85),
-                      Alignment.centerLeft,
-                      Alignment.centerRight,
-                      .55,
-                    ),
-                    Alignment.bottomCenter,
-                    Alignment.topCenter,
-                    .32,
-                  ),
-                ),
-              if (style == VelaBackdropStyle.lunarAir)
-                Positioned(
-                  top: 26,
-                  right: -18,
-                  width: 186,
-                  child: art(VelaAssets.lunarAirLunarOrb3D, dark ? .85 : .95),
-                ),
-            ],
+              ),
+            if (style == VelaBackdropStyle.lunarAir)
+              Positioned(
+                top: 26,
+                right: -18,
+                width: 186,
+                child: art(VelaAssets.lunarAirLunarOrb3D, dark ? .85 : .95),
+              ),
           ],
         ),
       ),
@@ -208,7 +233,7 @@ class VelaPrimaryButton extends StatelessWidget {
     required this.onPressed,
   });
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -228,6 +253,16 @@ class VelaPrimaryButton extends StatelessWidget {
         : glass
         ? Colors.white
         : c.onPrimary;
+    if (onPressed == null) {
+      return FilledButton(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: radius),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
+        onPressed: null,
+        child: title,
+      );
+    }
     final decoration = BoxDecoration(
       borderRadius: radius,
       gradient: LinearGradient(
@@ -402,6 +437,33 @@ class VelaSurfaceCard extends StatelessWidget {
         ],
       ),
       child: card,
+    );
+  }
+}
+
+class VelaThemeDivider extends StatelessWidget {
+  const VelaThemeDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final visuals = VelaThemeVisuals.of(context);
+    return Center(
+      child: visuals.useVineDivider
+          ? Image.asset(
+              VelaAssets.gardenDividerVine,
+              height: 22,
+              excludeFromSemantics: true,
+            )
+          : Image.asset(
+              colors.brightness == Brightness.dark
+                  ? VelaAssets.dividerNightGold
+                  : VelaAssets.dividerPaperOrnate,
+              height: 16,
+              color: colors.primary.withValues(alpha: .55),
+              colorBlendMode: BlendMode.srcIn,
+              excludeFromSemantics: true,
+            ),
     );
   }
 }

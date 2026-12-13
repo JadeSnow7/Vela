@@ -1,5 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
+import 'package:vela/features/tarot/presentation/tarot_labels.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vela/core/theme/theme_controller.dart';
+import 'package:vela/core/widgets/vela_chrome.dart';
+import 'package:vela/features/tarot/presentation/widgets/tarot_card_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lunar/lunar.dart';
 import 'package:vela/core/theme/vela_assets.dart';
@@ -14,7 +20,7 @@ import 'onboarding_test_support.dart';
 
 void main() {
   for (final style in VelaThemeStyle.values) {
-    testWidgets('light ${style.name} uses night chrome only on Explore', (
+    testWidgets('light ${style.name} keeps global chrome on Explore', (
       t,
     ) async {
       final dir = isolatedDirectory();
@@ -90,18 +96,17 @@ void main() {
       await selectTab('Explore');
       expect(find.byType(ExplorePage), findsOneWidget);
       if (style == VelaThemeStyle.starryArchive) {
-        expectOriginalImage(t, VelaAssets.starryIcCompass, 1);
-        expectOriginalImage(t, VelaAssets.starryIcJournal, .52);
+        expect(imageWithAsset(VelaAssets.starryIcCompass), findsNothing);
       }
-      expectPalette(VelaTheme.nightFor(style).colorScheme);
-      expectShellOverlay(SystemUiOverlayStyle.light);
-      final overlay = find.descendant(
+      expectPalette(VelaTheme.lightFor(style).colorScheme);
+      expectShellOverlay(SystemUiOverlayStyle.dark);
+      final overlay = find.ancestor(
         of: find.byType(ExplorePage),
         matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
       );
       expect(
         t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(overlay).value,
-        SystemUiOverlayStyle.light,
+        SystemUiOverlayStyle.dark,
       );
       for (final label in ['Home', 'Record', 'Review']) {
         await selectTab('Explore');
@@ -128,11 +133,7 @@ void main() {
           'Explore',
         ].indexed) {
           await selectVelaTab(t, label);
-          final colors =
-              (index == 3
-                      ? VelaTheme.nightFor(style)
-                      : VelaTheme.darkFor(style))
-                  .colorScheme;
+          final colors = VelaTheme.darkFor(style).colorScheme;
           final widget = t.widget<CupertinoTabBar>(bar);
           expect(widget.currentIndex, index);
           expect(widget.backgroundColor, colors.surface);
@@ -151,6 +152,224 @@ void main() {
                 .color,
             index == 0 ? colors.primary : colors.onSurfaceVariant,
           );
+        }
+      },
+    );
+  }
+  testWidgets(
+    'Explore keeps its question and revealed cards through every theme and appearance',
+    (t) async {
+      final dir = isolatedDirectory(), prefs = await openPreferences(dir);
+      await ProfileRepository(prefs).save(beijingProfile());
+      await pumpVela(t, prefs, journalDirectory: dir);
+      await selectVelaTab(t, 'Explore');
+      await t.enterText(find.byType(TextField).first, 'Which step can I take?');
+      final cards = find.byType(TarotCardWidget);
+      await t.ensureVisible(cards.first);
+      await t.tap(cards.first);
+      await t.pumpAndSettle();
+      final draw = t.widget<TarotCardWidget>(cards.first).draw;
+      final controller = ProviderScope.containerOf(
+        t.element(find.byType(ExplorePage)),
+      ).read(velaThemeProvider.notifier);
+      for (final style in VelaThemeStyle.values) {
+        for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+          await controller.setStyle(style);
+          await controller.setMode(mode);
+          await t.pumpAndSettle();
+          final current = t.widget<TarotCardWidget>(cards.first);
+          expect(current.draw.card.id, draw.card.id);
+          expect(current.draw.reversed, draw.reversed);
+          expect(current.revealed, isTrue);
+          expect(
+            t.widget<TextField>(find.byType(TextField).first).controller!.text,
+            'Which step can I take?',
+          );
+          expect(
+            Theme.of(t.element(cards.first)).brightness,
+            mode == ThemeMode.light ? Brightness.light : Brightness.dark,
+          );
+          if (mode == ThemeMode.dark) {
+            expect(
+              Theme.of(t.element(cards.first)).colorScheme,
+              VelaTheme.nightFor(style).colorScheme,
+            );
+          }
+          final global = mode == ThemeMode.light
+              ? VelaTheme.lightFor(style)
+              : VelaTheme.darkFor(style);
+          expect(
+            Theme.of(t.element(find.byType(VelaPrimaryButton).last))
+                .colorScheme,
+            global.colorScheme,
+          );
+          expect(
+            t
+                .widget<VelaPrimaryButton>(find.byType(VelaPrimaryButton).last)
+                .onPressed,
+            isNotNull,
+          );
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'partially revealed three-card spread survives theme and appearance switches',
+    (t) async {
+      final dir = isolatedDirectory(), prefs = await openPreferences(dir);
+      await ProfileRepository(prefs).save(beijingProfile());
+      await pumpVela(t, prefs, journalDirectory: dir);
+      await selectVelaTab(t, 'Explore');
+      await t.enterText(
+        find.byType(TextField).first,
+        'Which direction matters?',
+      );
+      await t.tap(find.text('Three cards'));
+      await t.pumpAndSettle();
+      final cards = find.byType(TarotCardWidget);
+      await t.ensureVisible(cards.at(1));
+      await t.pumpAndSettle();
+      await t.tap(cards.at(1));
+      await t.pumpAndSettle();
+      final original = t
+          .widgetList<TarotCardWidget>(cards)
+          .map((w) => w.draw)
+          .toList();
+      final controller = ProviderScope.containerOf(t.element(cards.first))
+          .read(velaThemeProvider.notifier);
+      for (final style in VelaThemeStyle.values) {
+        for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+          await controller.setStyle(style);
+          await controller.setMode(mode);
+          await t.pumpAndSettle();
+          final current = t.widgetList<TarotCardWidget>(cards).toList();
+          expect(current.length, 3);
+          for (var i = 0; i < 3; i++) {
+            expect(current[i].draw.card.id, original[i].card.id);
+            expect(current[i].draw.reversed, original[i].reversed);
+            expect(current[i].revealed, i == 1);
+          }
+          expect(
+            t.widget<TextField>(find.byType(TextField).first).controller!.text,
+            'Which direction matters?',
+          );
+          expect(
+            t
+                .widget<VelaPrimaryButton>(find.byType(VelaPrimaryButton).last)
+                .onPressed,
+            isNull,
+          );
+        }
+      }
+      await t.ensureVisible(find.text('Reveal all'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Reveal all'));
+      await t.pumpAndSettle();
+      expect(
+        t.widgetList<TarotCardWidget>(cards).every((w) => w.revealed),
+        isTrue,
+      );
+      expect(
+        t
+            .widget<VelaPrimaryButton>(find.byType(VelaPrimaryButton).last)
+            .onPressed,
+        isNotNull,
+      );
+    },
+  );
+
+  testWidgets('Chinese spread controls share one row at 390px in every theme', (
+    t,
+  ) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    addTearDown(t.view.reset);
+    final dir = isolatedDirectory(), prefs = await openPreferences(dir);
+    await ProfileRepository(prefs).save(beijingProfile());
+    await pumpVela(t, prefs, locale: 'zh', journalDirectory: dir);
+    await selectVelaTab(t, '探索');
+    final controller = ProviderScope.containerOf(
+      t.element(find.byType(ExplorePage)),
+    ).read(velaThemeProvider.notifier);
+    final l = lookupAppLocalizations(const Locale('zh'));
+    for (final style in VelaThemeStyle.values) {
+      await controller.setStyle(style);
+      await t.pumpAndSettle();
+      final one = t.getCenter(find.text(l.singleSpread)).dy;
+      expect(t.getCenter(find.text(l.threeSpread)).dy, closeTo(one, 1));
+      expect(t.getCenter(find.text(l.shuffleCards)).dy, closeTo(one, 1));
+    }
+  });
+
+  for (final style in VelaThemeStyle.values) {
+    testWidgets(
+      'Explore ${style.name} fits 320px at 200% in both appearances',
+      (t) async {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = const Size(320, 844);
+        t.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        final dir = isolatedDirectory(), prefs = await openPreferences(dir);
+        await prefs.setString('vela.theme_style', style.name);
+        await ProfileRepository(prefs).save(beijingProfile());
+        await pumpVela(t, prefs, journalDirectory: dir);
+        await selectVelaTab(t, 'Explore');
+        final controller = ProviderScope.containerOf(
+          t.element(find.byType(ExplorePage)),
+        ).read(velaThemeProvider.notifier);
+        for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+          await controller.setMode(mode);
+          await t.pumpAndSettle();
+          final button = find.byType(VelaPrimaryButton).last;
+          expect(t.widget<VelaPrimaryButton>(button).onPressed, isNull);
+          expect(
+            t
+                .widget<FilledButton>(
+                  find.descendant(
+                    of: button,
+                    matching: find.byType(FilledButton),
+                  ),
+                )
+                .onPressed,
+            isNull,
+          );
+          await t.ensureVisible(find.text('Three cards'));
+          await t.pumpAndSettle();
+          await t.tap(find.text('Three cards'));
+          await t.pumpAndSettle();
+          expect(find.byType(TarotCardWidget), findsNWidgets(3));
+          final l = lookupAppLocalizations(const Locale('en'));
+          for (final label in [l.singleSpread, l.threeSpread]) {
+            expectLabelFits(t, find.text(label));
+          }
+          await t.ensureVisible(find.text(l.revealAll));
+          await t.pumpAndSettle();
+          await t.tap(find.text(l.revealAll));
+          await t.pumpAndSettle();
+          for (var i = 0; i < 3; i++) {
+            final label = find.descendant(
+              of: find.byType(ChoiceChip),
+              matching: find.text(slotLabel(l, i)),
+            );
+            expectLabelFits(t, label);
+          }
+          await t.ensureVisible(
+            find.text(
+              lookupAppLocalizations(const Locale('en')).tomorrowActions,
+            ),
+          );
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+          await t.ensureVisible(
+            find.text(lookupAppLocalizations(const Locale('en')).singleSpread),
+          );
+          await t.pumpAndSettle();
+          await t.tap(
+            find.text(lookupAppLocalizations(const Locale('en')).singleSpread),
+          );
+          await t.pumpAndSettle();
         }
       },
     );
@@ -328,4 +547,15 @@ void expectOriginalImage(WidgetTester tester, String path, double opacity) {
         .opacity,
     opacity,
   );
+}
+
+void expectLabelFits(WidgetTester tester, Finder finder) {
+  final paragraph = tester.renderObject<RenderParagraph>(finder);
+  expect(paragraph.didExceedMaxLines, isFalse);
+  final length = paragraph.text.toPlainText().length;
+  final last = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: length - 1, extentOffset: length),
+  );
+  expect(last, isNotEmpty);
+  expect(last.last.bottom, lessThanOrEqualTo(paragraph.size.height + .1));
 }

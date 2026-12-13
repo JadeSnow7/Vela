@@ -1,93 +1,55 @@
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/theme_controller.dart';
-import '../../core/theme/vela_assets.dart';
-import '../../core/theme/vela_theme.dart';
 import '../../core/theme/vela_theme_visuals.dart';
 import '../../core/widgets/vela_chrome.dart';
 import '../../l10n/app_localizations.dart';
 import 'explore_tool.dart';
 
-class ExplorePage extends ConsumerWidget {
+class ExplorePage extends StatelessWidget {
   const ExplorePage({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final themeState = ref.watch(velaThemeProvider);
-    return Theme(
-      data: VelaTheme.nightFor(themeState.style),
-      child: Builder(
-        builder: (context) {
-          final l = AppLocalizations.of(context),
-              theme = Theme.of(context),
-              text = theme.textTheme;
 
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle.light,
-            child: Scaffold(
-              body: Stack(
-                children: [
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: 0.72,
-                        child: Image.asset(
-                          VelaAssets.bgTarotDeepSpace,
-                          fit: BoxFit.cover,
-                          excludeFromSemantics: true,
-                        ),
-                      ),
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), theme = Theme.of(context);
+    final inset = MediaQuery.sizeOf(context).width < 360 ? 16.0 : 24.0;
+    return Scaffold(
+      body: Stack(
+        children: [
+          const Positioned.fill(child: VelaPageBackdrop(showHeader: false)),
+          CustomScrollView(
+            // Header artwork can extend under the input card, which stays on top.
+            paintOrder: SliverPaintOrder.lastIsTop,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 245,
+                      child: VelaPageHeader(),
                     ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: 220,
-                    child: IgnorePointer(
-                      child: ShaderMask(
-                        blendMode: BlendMode.dstIn,
-                        shaderCallback: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.transparent,
-                            Color(0x52ffffff),
-                          ],
-                          stops: [0, .38, .8],
-                        ).createShader,
-                        child: Image.asset(
-                          VelaAssets.bgTarotMountainMist,
-                          fit: BoxFit.cover,
-                          alignment: Alignment.bottomCenter,
-                          excludeFromSemantics: true,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SafeArea(
-                    child: ListView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: MediaQuery.sizeOf(context).width < 360
-                            ? 16
-                            : 24,
-                        vertical: 12,
-                      ),
-                      children: [
-                        Row(
+                    SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(inset, 24, inset, 24),
+                        child: Row(
                           children: [
                             Expanded(
                               child: Text(
                                 l.tabExplore,
-                                style: text.headlineLarge,
+                                style: theme.textTheme.headlineLarge,
                               ),
                             ),
                             IconButton(
                               tooltip: l.openProfile,
                               onPressed: () => context.push('/profile-card'),
+                              style: IconButton.styleFrom(
+                                backgroundColor: theme.colorScheme.surface,
+                              ),
                               icon: const VelaThemeIcon(
                                 kind: VelaIconKind.profile,
                                 active: true,
@@ -95,15 +57,32 @@ class ExplorePage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        exploreTools.single.build(),
-                      ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SliverLayoutBuilder(
+                builder: (context, constraints) => SliverPadding(
+                  padding: EdgeInsets.fromLTRB(inset, 0, inset, 24),
+                  sliver: SliverToBoxAdapter(
+                    child: ConstrainedBox(
+                      // The measured header determines the first-screen boundary.
+                      constraints: BoxConstraints(
+                        minHeight:
+                            (constraints.viewportMainAxisExtent -
+                                    constraints.precedingScrollExtent -
+                                    16)
+                                .clamp(0, double.infinity),
+                      ),
+                      child: exploreTools.single.build(),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
-          );
-        },
+            ],
+          ),
+        ],
       ),
     );
   }

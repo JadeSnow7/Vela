@@ -135,9 +135,9 @@ abstract final class VelaTheme {
   };
 
   static ThemeData darkFor(VelaThemeStyle style) =>
-      _build(style, _darkColors(style));
+      _build(style, darkColors(style));
 
-  static ColorScheme _darkColors(VelaThemeStyle style) => switch (style) {
+  static ColorScheme darkColors(VelaThemeStyle style) => switch (style) {
     VelaThemeStyle.celadonPaper => const ColorScheme(
       brightness: Brightness.dark,
       surface: Color(0xFF1A1C19),
@@ -282,7 +282,7 @@ abstract final class VelaTheme {
       card: const Color(0xFF191E1B),
       primary: const Color(0xFFD4BC8B),
     ),
-    VelaThemeStyle.starryArchive => _darkColors(style),
+    VelaThemeStyle.starryArchive => darkColors(style),
     VelaThemeStyle.wishGarden => _nightFromDark(
       style,
       surface: const Color(0xFF101612),
@@ -316,7 +316,7 @@ abstract final class VelaTheme {
     required Color surface,
     required Color card,
     required Color primary,
-  }) => _darkColors(style).copyWith(
+  }) => darkColors(style).copyWith(
     surface: surface,
     surfaceContainer: card,
     primary: primary,

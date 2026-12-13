@@ -5,6 +5,9 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vela/core/theme/vela_assets.dart';
+import 'package:vela/core/theme/vela_theme.dart';
+import 'package:vela/core/theme/theme_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vela/features/onboarding/data/profile_repository.dart';
 import 'package:vela/features/tarot/data/tarot_repository.dart';
 import 'package:vela/features/tarot/domain/tarot_deck.dart';
@@ -72,6 +75,12 @@ void main() {
   testWidgets('mountain mist stays at the foot of the draw table', (t) async {
     await openTable(t);
     final mist = find.image(const AssetImage(VelaAssets.bgTarotMountainMist));
+    expect(mist, findsNothing);
+    final controller = ProviderScope.containerOf(
+      t.element(find.byType(TarotCardWidget).first),
+    ).read(velaThemeProvider.notifier);
+    await controller.setMode(ThemeMode.dark);
+    await t.pumpAndSettle();
     final position = t.widget<Positioned>(
       find.ancestor(of: mist, matching: find.byType(Positioned)).first,
     );
@@ -82,25 +91,62 @@ void main() {
       findsOneWidget,
     );
   });
-  test('rendered card back has 180 degree rotational symmetry', () async {
-    final rec = ui.PictureRecorder();
-    final canvas = Canvas(rec);
-    const TarotPainter(
-      null,
-      Color(0xffd6bc8b),
-    ).paint(canvas, const Size(200, 300));
-    final picture = rec.endRecording();
-    final img = await picture.toImage(200, 300);
-    final pixels = (await img.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-    var total = 0;
-    for (var i = 0; i < 200 * 300; i++) {
-      total +=
-          (pixels.getUint8(i * 4) - pixels.getUint8((200 * 300 - i - 1) * 4))
-              .abs();
+  testWidgets('actual card backs remain symmetric in every theme', (t) async {
+    await openTable(t);
+    final cards = find.byType(TarotCardWidget);
+    final controller = ProviderScope.containerOf(t.element(cards.first))
+        .read(velaThemeProvider.notifier);
+    for (final style in VelaThemeStyle.values) {
+      await controller.setStyle(style);
+      await t.pumpAndSettle();
+      final painted = find.descendant(
+        of: cards.first,
+        matching: find.byType(CustomPaint),
+      );
+      final painter = t
+          .widgetList<CustomPaint>(painted)
+          .map((w) => w.painter)
+          .whereType<TarotPainter>()
+          .single;
+      expect(painter.id, isNull);
+      final colors = VelaTheme.darkColors(style);
+      expect(painter.background, colors.surfaceContainer);
+      expect(painter.brass, colors.primary);
+      final edge = Color.alphaBlend(
+        painter.brass.withValues(alpha: .9),
+        painter.background,
+      );
+      final luminances = [
+        edge.computeLuminance(),
+        painter.background.computeLuminance(),
+      ]..sort();
+      expect(
+        (luminances.last + .05) / (luminances.first + .05),
+        greaterThanOrEqualTo(3),
+      );
+      final meanDifference = await t.runAsync(() async {
+        final rec = ui.PictureRecorder();
+        painter.paint(Canvas(rec), const Size(200, 300));
+        final picture = rec.endRecording();
+        final img = await picture.toImage(200, 300);
+        final pixels = (await img.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        ))!;
+        var total = 0;
+        for (var i = 0; i < 200 * 300; i++) {
+          for (var channel = 0; channel < 3; channel++) {
+            total +=
+                (pixels.getUint8(i * 4 + channel) -
+                        pixels.getUint8((200 * 300 - i - 1) * 4 + channel))
+                    .abs();
+          }
+        }
+        img.dispose();
+        picture.dispose();
+        return total / (200 * 300 * 3);
+      });
+      expect(meanDifference, lessThan(1.0));
     }
-    expect(total / (200 * 300), lessThan(1.0));
-    img.dispose();
-    picture.dispose();
   });
   for (final width in [320.0, 390.0]) {
     testWidgets(
@@ -116,7 +162,7 @@ void main() {
         final cards = find.byType(TarotCardWidget);
         await tap(t, cards.first);
         expect((await TarotRepository(dir).history()).single.cards.length, 1);
-        await t.drag(find.byType(ListView), const Offset(0, 1100));
+        await t.drag(find.byType(CustomScrollView), const Offset(0, 1100));
         await t.pumpAndSettle();
         await tap(t, find.text('Three cards'));
         await tap(t, cards.at(1));
@@ -135,7 +181,7 @@ void main() {
         expect(find.text('Retry'), findsOneWidget);
         await t.pageBack();
         await t.pumpAndSettle();
-        await t.drag(find.byType(ListView), const Offset(0, 1400));
+        await t.drag(find.byType(CustomScrollView), const Offset(0, 1400));
         await t.pumpAndSettle();
         await tap(t, find.text('Shuffle again'));
         expect(
@@ -158,7 +204,12 @@ void main() {
       final card = find.byType(TarotCardWidget);
       final back = find.descendant(
         of: card,
-        matching: find.image(const AssetImage(VelaAssets.bgCardTarotBack)),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is CustomPaint &&
+              w.painter is TarotPainter &&
+              (w.painter! as TarotPainter).id == null,
+        ),
       );
       expect(back, findsOneWidget);
       await t.tap(card);

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/vela_assets.dart';
+import '../../../../core/theme/vela_theme.dart';
+import '../../../../core/theme/vela_theme_visuals.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/tarot_reading.dart';
 
@@ -57,6 +59,8 @@ class _TarotCardWidgetState extends State<TarotCardWidget>
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = widget.draw;
+    final style = VelaThemeVisuals.of(context).style;
+    final colors = VelaTheme.darkColors(style);
     final label = widget.revealed
         ? '${c.card.name(l)} · ${c.reversed ? l.tarotReversed : l.tarotUpright}'
         : l.revealCard;
@@ -96,20 +100,24 @@ class _TarotCardWidgetState extends State<TarotCardWidget>
                                 CustomPaint(
                                   painter: TarotPainter(
                                     c.card.id,
-                                    Theme.of(context).colorScheme.primary,
+                                    colors.primary,
                                   ),
                                 ),
                               Image.asset(
                                 VelaAssets.bgCardTarotFrame,
                                 fit: BoxFit.fill,
+                                color: colors.primary,
+                                colorBlendMode: BlendMode.srcIn,
                                 excludeFromSemantics: true,
                               ),
                             ],
                           )
-                        : Image.asset(
-                            VelaAssets.bgCardTarotBack,
-                            fit: BoxFit.cover,
-                            excludeFromSemantics: true,
+                        : CustomPaint(
+                            painter: TarotPainter(
+                              null,
+                              colors.primary,
+                              background: colors.surfaceContainer,
+                            ),
                           ),
                   ),
                 ),
@@ -123,9 +131,10 @@ class _TarotCardWidgetState extends State<TarotCardWidget>
 }
 
 class TarotPainter extends CustomPainter {
-  const TarotPainter(this.id, this.brass);
+  const TarotPainter(this.id, this.brass, {this.background = ink});
   final String? id;
   final Color brass;
+  final Color background;
   static const ink = Color(0xff101520),
       ridge = Color(0xff202a35),
       pearl = Color(0xffefe2c5);
@@ -134,7 +143,7 @@ class TarotPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 200, size.height / 300);
     final area = const Rect.fromLTWH(0, 0, 200, 300);
-    canvas.drawRect(area, Paint()..color = ink);
+    canvas.drawRect(area, Paint()..color = background);
     if (id == null) {
       canvas.translate(100, 150);
       // Draw each directional mark twice around the same center to conceal orientation.
@@ -176,7 +185,7 @@ class TarotPainter extends CustomPainter {
             area.deflate(inset),
             const Radius.circular(7),
           ),
-          _line(inset == 7 ? 0.65 : 0.28),
+          _line(inset == 7 ? .9 : .4, inset == 7 ? 2 : 1),
         );
       }
     } else {
@@ -403,5 +412,6 @@ class TarotPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(TarotPainter old) => old.id != id || old.brass != brass;
+  bool shouldRepaint(TarotPainter old) =>
+      old.id != id || old.brass != brass || old.background != background;
 }

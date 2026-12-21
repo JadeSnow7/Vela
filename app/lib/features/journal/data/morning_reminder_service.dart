@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../core/notifications/vela_notifications.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../bazi/true_solar_time.dart';
 
@@ -38,12 +38,10 @@ class MorningReminderSettings {
   };
 }
 
-class NotificationPermissionDenied implements Exception {}
-
 class MorningReminderService {
   MorningReminderService(this.preferences);
   final SharedPreferences preferences;
-  final _notifications = FlutterLocalNotificationsPlugin();
+  final _notifications = VelaNotifications.plugin;
   static const _id = 1;
   static const _key = 'journal.morningReminder';
   static const _channel = MethodChannel('vela/journal');
@@ -59,44 +57,17 @@ class MorningReminderService {
 
   Future<void> cancelForDeletion() async {
     if (!load().enabled) return;
-    await _initialize();
+    await VelaNotifications.initialize();
     await _notifications.cancel(id: _id);
-  }
-
-  Future<void> _initialize() async {
-    final ready = await _notifications.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(
-          requestAlertPermission: false,
-          requestSoundPermission: false,
-          requestBadgePermission: false,
-        ),
-      ),
-    );
-    if (ready != true) throw StateError('Notification initialization failed');
   }
 
   Future<void> update(MorningReminderSettings next, AppLocalizations l) async {
     final previous = load();
     if (next.enabled || previous.enabled) {
-      if (next.enabled && !Platform.isIOS && !Platform.isAndroid) {
-        throw NotificationPermissionDenied();
-      }
-      await _initialize();
       if (next.enabled) {
-        final granted = Platform.isIOS
-            ? await _notifications
-                  .resolvePlatformSpecificImplementation<
-                    IOSFlutterLocalNotificationsPlugin
-                  >()
-                  ?.requestPermissions(alert: true, sound: true)
-            : await _notifications
-                  .resolvePlatformSpecificImplementation<
-                    AndroidFlutterLocalNotificationsPlugin
-                  >()
-                  ?.requestNotificationsPermission();
-        if (granted != true) throw NotificationPermissionDenied();
+        await VelaNotifications.requestPermission();
+      } else {
+        await VelaNotifications.initialize();
       }
       await _schedule(next, l);
     }

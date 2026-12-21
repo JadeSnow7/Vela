@@ -34,6 +34,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arcNew => 'New reflection';
 
   @override
+  String get arcUseProfile => 'Use my profile answer';
+
+  @override
   String get arcTopic => 'What’s on your mind?';
 
   @override
@@ -179,6 +182,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arcReminderTitle => 'Reflection reminder';
+
+  @override
+  String get arcRemindMe => 'Remind me tomorrow';
+
+  @override
+  String get arcChangeReminder => 'Change time';
+
+  @override
+  String get arcCancelReminder => 'Turn off reminders';
+
+  @override
+  String arcReminderAt(String time) {
+    return 'Reminder set for $time';
+  }
 
   @override
   String get arcReminderBody => 'Your next step is ready whenever you are.';

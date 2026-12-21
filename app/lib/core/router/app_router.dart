@@ -1,7 +1,14 @@
+import 'dart:async';
+
 import '../../features/account/about_page.dart';
+import '../../features/arc/arc_controller.dart';
+import '../../features/arc/arc_reminder_service.dart';
+import '../analytics/vela_analytics.dart';
+import '../notifications/vela_notifications.dart';
 import '../../features/companion/companion_page.dart';
 import '../../features/report/weekly_page.dart';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -120,6 +127,20 @@ final routerProvider = Provider((ref) {
     userProfileProvider.select((profile) => profile != null),
     (_, _) => router.refresh(),
   );
+  final taps = VelaNotifications.taps.listen((tap) {
+    if (ref.read(userProfileProvider) == null) return;
+    final active = ref.read(arcStateProvider).active;
+    if (active == null || !ArcReminderService.matches(tap, active)) return;
+    unawaited(
+      ref.read(velaAnalyticsProvider).arcReminderOpened(active.step + 1),
+    );
+    final path = '/arc/${active.id}';
+    if (router.state.uri.path != path) router.push(path);
+  });
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (ref.mounted) unawaited(VelaNotifications.handleLaunch());
+  });
+  ref.onDispose(taps.cancel);
   ref.onDispose(router.dispose);
   return router;
 });

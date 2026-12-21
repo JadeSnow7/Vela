@@ -12,6 +12,7 @@ import '../journal/domain/crisis_detector.dart';
 import 'arc_controller.dart';
 import 'arc_labels.dart';
 import 'arc_models.dart';
+import 'arc_reminder_section.dart';
 import 'arc_repository.dart';
 import 'evidence_quote_card.dart';
 
@@ -180,6 +181,12 @@ class _ArcDetailState extends ConsumerState<ArcDetailPage> {
                   child: _TurnCard(point),
                 ),
               if (arc.status == ArcStatus.active) ...[
+                if (arc.step > 0 && state.eligibleAt != null)
+                  ArcReminderSection(
+                    key: ValueKey((arc.id, arc.step)),
+                    arc: arc,
+                    eligibleAt: state.eligibleAt!,
+                  ),
                 if (state.waiting)
                   Text(
                     arcWaitLabel(l, arc, state.eligibleAt!),

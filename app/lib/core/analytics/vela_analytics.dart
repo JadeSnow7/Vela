@@ -54,6 +54,11 @@ class VelaAnalytics {
   );
   Future<void> arcCreated(bool hasSelfContext) =>
       _send('arc_created', {'has_self_context': hasSelfContext});
+  Future<void> arcReminderChanged(int step, bool enabled) =>
+      _send('arc_reminder_changed', {'step': step, 'enabled': enabled});
+  Future<void> arcReminderOpened(int step) =>
+      _send('arc_reminder_opened', {'step': step});
+  Future<void> arcProfileUsed() => _send('arc_profile_used', {});
   Future<void> arcTouchpointOpened(int step, int? daysSincePrev) => _send(
     'arc_touchpoint_opened',
     {'step': step, 'days_since_prev': ?daysSincePrev},

@@ -34,6 +34,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get arcNew => '新课题';
 
   @override
+  String get arcUseProfile => '带入建档回答';
+
+  @override
   String get arcTopic => '最近在意哪件事？';
 
   @override
@@ -178,6 +181,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get arcReminderTitle => '课题提醒';
+
+  @override
+  String get arcRemindMe => '明天提醒我';
+
+  @override
+  String get arcChangeReminder => '修改提醒时间';
+
+  @override
+  String get arcCancelReminder => '关闭课题提醒';
+
+  @override
+  String arcReminderAt(String time) {
+    return '将在$time提醒';
+  }
 
   @override
   String get arcReminderBody => '有空时，可以继续下一步。';

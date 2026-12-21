@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/analytics/vela_analytics.dart';
 import '../../l10n/app_localizations.dart';
 import '../journal/domain/crisis_detector.dart';
+import '../onboarding/presentation/onboarding_controller.dart';
 import 'arc_controller.dart';
 import 'arc_labels.dart';
 import 'arc_models.dart';
@@ -19,6 +20,7 @@ class ArcNewPage extends ConsumerStatefulWidget {
 
 class _ArcNewPageState extends ConsumerState<ArcNewPage> {
   late final TextEditingController topic, input, background;
+  final inputFocus = FocusNode();
   bool sending = false;
   String? error;
   @override
@@ -40,6 +42,7 @@ class _ArcNewPageState extends ConsumerState<ArcNewPage> {
 
   @override
   void dispose() {
+    inputFocus.dispose();
     topic.dispose();
     input.dispose();
     background.dispose();
@@ -147,6 +150,12 @@ class _ArcNewPageState extends ConsumerState<ArcNewPage> {
     });
     final active = ref.watch(arcStateProvider).active;
     final reserved = active?.step == 0 ? active : null;
+    final answers = ref.watch(userProfileProvider)?.realityAnswers;
+    final suggestion = const ['drain', 'focus', 'change']
+        .map((key) => answers?[key]?.trim())
+        .whereType<String>()
+        .where((answer) => answer.isNotEmpty)
+        .firstOrNull;
     return Scaffold(
       appBar: AppBar(title: Text(l.arcNew)),
       body: SafeArea(
@@ -155,6 +164,36 @@ class _ArcNewPageState extends ConsumerState<ArcNewPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (reserved == null && suggestion != null)
+                ValueListenableBuilder(
+                  valueListenable: topic,
+                  builder: (context, value, _) {
+                    if (value.text.isNotEmpty) return const SizedBox.shrink();
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l.arcUseProfile),
+                      subtitle: Text(
+                        suggestion,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: const Icon(Icons.add_circle_outline),
+                      onTap: sending
+                          ? null
+                          : () {
+                              topic.text = suggestion;
+                              if (suggestion.runes.length <= 500) {
+                                inputFocus.requestFocus();
+                              }
+                              unawaited(
+                                ref
+                                    .read(velaAnalyticsProvider)
+                                    .arcProfileUsed(),
+                              );
+                            },
+                    );
+                  },
+                ),
               for (final (control, label, limit, locked) in [
                 (topic, l.arcTopic, 500, reserved != null),
                 (input, l.arcInput, 2000, false),
@@ -170,6 +209,7 @@ class _ArcNewPageState extends ConsumerState<ArcNewPage> {
                         label: label,
                         child: TextField(
                           controller: control,
+                          focusNode: control == input ? inputFocus : null,
                           enabled: !sending && !locked,
                           minLines: 2,
                           maxLines: 5,

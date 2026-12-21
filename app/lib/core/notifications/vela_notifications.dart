@@ -29,7 +29,11 @@ class VelaNotifications {
         ),
         onDidReceiveNotificationResponse: _responses.add,
       );
-      if (ready != true) throw StateError('Notification initialization failed');
+      // On iOS the return value is the permission result. Deferring all
+      // requests returns false even after the response handler is registered.
+      if (ready == null || (!Platform.isIOS && !ready)) {
+        throw StateError('Notification initialization failed');
+      }
     } catch (_) {
       _initialization = null;
       rethrow;

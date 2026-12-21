@@ -15,12 +15,13 @@ String arcFeedbackLabel(AppLocalizations l, ArcClosureFeedback choice) =>
       ArcClosureFeedback.stillThinking => l.arcThinking,
       ArcClosureFeedback.notHelpful => l.arcUnhelpful,
     };
-String arcWaitLabel(AppLocalizations l, ReflectionArc arc, DateTime at) {
+String arcWaitLabel(AppLocalizations l, ReflectionArc arc, DateTime at) =>
+    l.arcWait(arcTimeLabel(l, arc, at));
+
+String arcTimeLabel(AppLocalizations l, ReflectionArc arc, DateTime at) {
   ensureTimeZonesInitialized();
   final local = tz.TZDateTime.from(at, tz.getLocation(arc.timeZoneId));
-  return l.arcWait(
-    '${DateFormat.MMMd(l.localeName).add_jm().format(local)} ${local.timeZoneName}',
-  );
+  return '${DateFormat.MMMd(l.localeName).add_jm().format(local)} ${local.timeZoneName}';
 }
 
 String arcErrorLabel(AppLocalizations l, Object? e) =>

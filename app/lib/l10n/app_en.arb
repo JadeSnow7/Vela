@@ -8,6 +8,7 @@
   "arcIntro": "Explore one concern over four short reflections.",
   "arcStart": "Start a reflection",
   "arcNew": "New reflection",
+  "arcUseProfile": "Use my profile answer",
   "arcTopic": "What’s on your mind?",
   "arcInput": "What feels important right now?",
   "arcContext": "Background (optional)",
@@ -56,6 +57,15 @@
   "arcLimit": "Daily limit reached. Try again tomorrow.",
   "arcGenerationError": "Couldn’t finish this reflection. Try again.",
   "arcReminderTitle": "Reflection reminder",
+  "arcRemindMe": "Remind me tomorrow",
+  "arcChangeReminder": "Change time",
+  "arcCancelReminder": "Turn off reminders",
+  "arcReminderAt": "Reminder set for {time}",
+  "@arcReminderAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
   "arcReminderBody": "Your next step is ready whenever you are.",
   "arcRequired": "Add your concern and how things feel now.",
   "arcResponse": "Your observation",

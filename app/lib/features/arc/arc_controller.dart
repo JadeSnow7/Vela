@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/analytics/vela_analytics.dart';
+import '../../core/notifications/vela_notifications.dart';
 import '../../l10n/app_localizations.dart';
+import '../onboarding/data/profile_repository.dart';
 import 'arc_models.dart';
 import 'arc_reminder_service.dart';
 import 'arc_repository.dart';
@@ -119,7 +121,41 @@ class ArcController extends Notifier<ArcState> {
       );
     }
     if (value.issue != 'cache' && repo.current) {
-      unawaited(ArcReminderService.reconcile(at, _l));
+      unawaited(
+        ArcReminderService.reconcile(
+          ref.read(sharedPreferencesProvider),
+          value.active,
+          at,
+          _l,
+        ),
+      );
+    }
+  }
+
+  Future<void> setReminder(ReflectionArc arc, int? minutes) async {
+    if (minutes != null) await VelaNotifications.requestPermission();
+    if (!ref.mounted ||
+        !repo.current ||
+        state.active?.id != arc.id ||
+        state.active?.step != arc.step ||
+        state.eligibleAt == null) {
+      throw const ArcFailure('arc_changed');
+    }
+    final at = state.eligibleAt!;
+    if (minutes != null &&
+        !arcReminderAt(at, arc.timeZoneId, minutes).isAfter(DateTime.now())) {
+      throw const ArcFailure('arc_changed');
+    }
+    final analytics = ref.read(velaAnalyticsProvider);
+    await ArcReminderService.update(
+      ref.read(sharedPreferencesProvider),
+      arc,
+      at,
+      minutes,
+      _l,
+    );
+    if (ref.mounted && repo.current) {
+      unawaited(analytics.arcReminderChanged(arc.step, minutes != null));
     }
   }
 

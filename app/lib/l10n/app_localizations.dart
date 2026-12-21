@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'New reflection'**
   String get arcNew;
 
+  /// No description provided for @arcUseProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my profile answer'**
+  String get arcUseProfile;
+
   /// No description provided for @arcTopic.
   ///
   /// In en, this message translates to:
@@ -433,6 +439,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reflection reminder'**
   String get arcReminderTitle;
+
+  /// No description provided for @arcRemindMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me tomorrow'**
+  String get arcRemindMe;
+
+  /// No description provided for @arcChangeReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get arcChangeReminder;
+
+  /// No description provided for @arcCancelReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off reminders'**
+  String get arcCancelReminder;
+
+  /// No description provided for @arcReminderAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set for {time}'**
+  String arcReminderAt(String time);
 
   /// No description provided for @arcReminderBody.
   ///

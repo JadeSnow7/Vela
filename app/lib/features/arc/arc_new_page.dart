@@ -182,8 +182,9 @@ class _ArcNewPageState extends ConsumerState<ArcNewPage> {
                           ? null
                           : () {
                               topic.text = suggestion;
-                              if (suggestion.runes.length <= 500)
+                              if (suggestion.runes.length <= 500) {
                                 inputFocus.requestFocus();
+                              }
                               unawaited(
                                 ref
                                     .read(velaAnalyticsProvider)
